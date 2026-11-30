@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "equadis-dev",
+  "main": "src/worker.ts",
+  "compatibility_date": "2025-11-01",
+  // Static site (homepage + /octobot/) served from ./dist. The Worker only adds the www -> apex redirect and
+  // headers; everything else is delegated to the assets binding.
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": true
+  },
+  // Custom domains. Wrangler creates the proxied DNS records for these hostnames if they do not exist.
+  // See docs/DEPLOYMENT.md for the manual dashboard checks before the first deploy.
+  "routes": [
+    {"pattern": "equadis.dev", "custom_domain": true},
+    {"pattern": "www.equadis.dev", "custom_domain": true}
+  ],
+  "observability": {"enabled": true}
+}

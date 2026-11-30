@@ -1,0 +1,37 @@
+---
+interface Props {title: string}
+const {title} = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-theme="bubbles">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>{title}</title>
+    <link rel="stylesheet" href="/themes.css" />
+    <!-- Blocking on purpose: applies the stored theme before first paint, so there is no flash. -->
+    <script is:inline src="/theme.js"></script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+<style is:global>
+  *, *::before, *::after { box-sizing: border-box; }
+  html { min-height: 100%; background: var(--eq-bg); }
+  body {
+    margin: 0; min-height: 100vh; color: var(--eq-text); background: transparent;
+    font-family: Arial, Helvetica, sans-serif; font-size: 13px;
+  }
+  /* Bubbles: the original EqUpdater GIF, covering the viewport once (no tiling, no stretching). */
+  body::before {
+    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-repeat: no-repeat; background-position: center; background-size: cover;
+  }
+  :root[data-theme='bubbles'] body::before { background-image: url('/assets/bubbles.gif'); }
+  @media (prefers-reduced-motion: reduce) {
+    :root[data-theme='bubbles'] body::before { background-image: url('/assets/bubbles-still.png'); }
+  }
+  a { color: var(--eq-link); }
+  :focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 2px; }
+</style>

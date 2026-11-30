@@ -1,0 +1,52 @@
+// Build-output regression tests. Run `npm run build` first (CI does).
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {existsSync, readFileSync, statSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {join} from 'node:path';
+
+const dist = fileURLToPath(new URL('../dist/', import.meta.url));
+const read = p => readFileSync(join(dist, p), 'utf8');
+
+test('every project route exists', () => {
+  for (const r of ['', 'octobot/', 'equpdater/', 'eqvoice/', 'eqazeroth/']) assert.ok(existsSync(join(dist, r, 'index.html')), r);
+});
+
+test('homepage: title, four tiles in order, theme script in head, Bubbles default', () => {
+  const html = read('index.html');
+  assert.match(html, /<h1[^>]*>Equadis\.dev<\/h1>/);
+  const tiles = [...html.matchAll(/<a[^>]*class="[^"]*tile[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[1], m[2]]);
+  assert.deepEqual(tiles, [['/octobot/', 'OctoBot'], ['/equpdater/', 'EqUpdater'], ['/eqvoice/', 'EqVoice'], ['/eqazeroth/', 'EqAzeroth: Reimagined']]);
+  assert.match(html, /<html[^>]*data-theme="bubbles"/);
+  assert.ok(html.indexOf('/theme.js') < html.indexOf('<body'), 'theme script runs in <head>, before first paint');
+  assert.match(html, /prefers-reduced-motion/);
+});
+
+test('the original Bubbles GIF and its still frame ship, under the 25 MiB asset limit', () => {
+  const size = statSync(join(dist, 'assets/bubbles.gif')).size;
+  assert.ok(size > 1e6 && size < 25 * 1024 * 1024, String(size));
+  assert.ok(existsSync(join(dist, 'assets/bubbles-still.png')));
+});
+
+test('shared theme tokens: three themes, Bubbles values come from EqUpdater', () => {
+  const css = read('themes.css');
+  for (const t of ['bubbles', 'dark', 'light']) assert.match(css, new RegExp(`data-theme="${t}"`));
+  for (const v of ['#06132d', '#c99a3d', '#e4bd67', '#eee9dc', '#18385f']) assert.ok(css.includes(v), v);
+});
+
+test('OctoBot is copied under /octobot/ with the shared theme wired on every page', () => {
+  for (const p of ['octobot/index.html', 'octobot/population/index.html', 'octobot/sim/index.html', 'octobot/outfitter/index.html', 'octobot/world-chat/index.html']) {
+    const html = read(p);
+    assert.match(html, /themes\.css/, p);
+    assert.match(html, /theme\.js/, p);
+  }
+  assert.equal(read('octobot/themes.css'), read('themes.css'), 'one token file for both sites');
+  assert.ok(!existsSync(join(dist, 'octobot/RAID-SESSIONS.md')), 'repo notes are not published');
+});
+
+test('the OctoBot copy has no root-absolute asset paths (it must work under /octobot/)', () => {
+  for (const p of ['octobot/index.html', 'octobot/outfitter/index.html', 'octobot/sim/index.html', 'octobot/auction-house/index.html']) {
+    const bad = [...read(p).matchAll(/\b(?:src|href)="(\/[^/"][^"]*)"/g)].map(m => m[1]);
+    assert.deepEqual(bad, [], p);
+  }
+});
