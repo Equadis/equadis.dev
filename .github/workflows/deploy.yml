@@ -1,0 +1,51 @@
+name: Deploy equadis.dev
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Sent by the OctoBot repository when its website code changes (see docs/DEPLOYMENT.md).
+  repository_dispatch:
+    types: [octobot-updated]
+
+concurrency:
+  group: deploy-${{ github.event_name == 'pull_request' && github.ref || 'production' }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # OctoBot stays the single source of truth: its docs/ folder is fetched fresh on every build, never copied into this repo.
+      - uses: actions/checkout@v4
+        with:
+          repository: Equadis/OctoBot
+          path: octobot-src
+          ref: ${{ github.event_name == 'repository_dispatch' && github.event.client_payload.ref || 'main' }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.x
+          cache: npm
+
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+        env:
+          OCTOBOT_DIR: octobot-src
+      - run: npm test
+
+      # Deploy from main, manual runs and OctoBot updates. Pull requests only build and test.
+      - name: Deploy to Cloudflare Workers
+        if: github.event_name != 'pull_request'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy

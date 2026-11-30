@@ -155,3 +155,12 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# equadis.dev
+dist/
+.astro/
+.wrangler/
+octobot-src/
+# copied from the OctoBot repo at build time (single source of truth)
+public/themes.css
+public/theme.js

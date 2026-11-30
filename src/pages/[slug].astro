@@ -1,0 +1,21 @@
+---
+import Base from '../layouts/Base.astro';
+import {placeholders} from '../projects';
+
+export function getStaticPaths() {
+  return placeholders.map(p => ({params: {slug: p.slug}, props: {name: p.name}}));
+}
+const {name} = Astro.props;
+---
+<Base title={`${name} · Equadis.dev`}>
+  <main>
+    <h1>{name}</h1>
+    <a href="/">Equadis.dev</a>
+  </main>
+</Base>
+<style>
+  main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
+  h1 { margin: 0; font-size: 30px; text-shadow: 0 2px 8px rgb(0 0 0 / 0.5); text-align: center; }
+  a { font-weight: 700; text-decoration: none; }
+  a:hover, a:focus-visible { color: var(--eq-accent-light); }
+</style>
