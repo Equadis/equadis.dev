@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import worker, {redirectFor, liveDataPath, type Env} from '../src/worker.ts';
+import worker, {redirectFor, liveDataPath, accountPolicy, type Env} from '../src/worker.ts';
 
 test('www redirects to the apex, keeping path and query', () => {
   assert.equal(redirectFor('https://www.equadis.dev/octobot/sim/?x=1#h'), 'https://equadis.dev/octobot/sim/?x=1');
@@ -25,6 +25,21 @@ test('requests are served by the assets binding, and www is redirected before it
   assert.equal(redirected.status, 301);
   assert.equal(redirected.headers.get('location'), 'https://equadis.dev/octobot/');
   assert.deepEqual(seen, ['/octobot/']);
+});
+
+test('the account page is served with a strict policy that allows only the account service', async () => {
+  const env: Env = {ASSETS: {fetch: async () => new Response('<html></html>')}};
+  for (const path of ['/account', '/account/']) {
+    const res = await worker.fetch(new Request('https://equadis.dev' + path), env);
+    const csp = res.headers.get('content-security-policy') || '';
+    assert.match(csp, /default-src 'none'/);
+    assert.match(csp, /connect-src https:\/\/accounts\.equadis\.dev(;|$)/);
+    assert.match(csp, /script-src 'self'(;|$)/);
+    assert.match(csp, /frame-ancestors 'none'/);
+    assert.equal(res.headers.get('cache-control'), 'no-store');
+  }
+  assert.equal(accountPolicy('/octobot/'), null, 'other pages are untouched');
+  assert.equal((await worker.fetch(new Request('https://equadis.dev/'), env)).headers.get('content-security-policy'), null);
 });
 
 test('live data falls back to the bundled copy when the repo is unreachable', async () => {

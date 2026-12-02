@@ -1,0 +1,169 @@
+---
+import Base from '../layouts/Base.astro';
+
+// The account service stays at accounts.equadis.dev (same data, same sign-in for EqUpdater); this page is its public face.
+const API = 'https://accounts.equadis.dev';
+const A = ['human', 'dwarf', 'nightelf', 'gnome', 'highelf'], H = ['orc', 'undead', 'tauren', 'troll', 'goblin'];
+const LABELS: Record<string, string> = {human: 'Human', dwarf: 'Dwarf', nightelf: 'Night Elf', gnome: 'Gnome', highelf: 'High Elf', orc: 'Orc', undead: 'Undead', tauren: 'Tauren', troll: 'Troll', goblin: 'Goblin'};
+const TITLES: Record<string, string> = {alliance_flag: 'Alliance flag', horde_flag: 'Horde flag', nzoth: "N'Zoth", cthun: "C'Thun", yshaarj: "Y'Shaarj"};
+const title = (id: string) => TITLES[id] || `${LABELS[id.split('_')[0]]} ${id.endsWith('_male') ? 'male' : 'female'}`;
+const presets = [...A.map(r => `${r}_male`), ...A.map(r => `${r}_female`), ...H.map(r => `${r}_male`), ...H.map(r => `${r}_female`),
+  'alliance_flag', 'horde_flag', 'nzoth', 'cthun', 'yshaarj'];
+---
+<Base title="Account · Equadis">
+  <main data-api={API}>
+    <a class="home" href="/">← Equadis.dev</a>
+
+    <section class="card" id="auth">
+      <h1>Your account</h1>
+      <p class="dim">One account for OctoBot and EqUpdater.</p>
+      <div class="tabs" role="tablist"><button id="t-in" class="on" role="tab" aria-selected="true">Sign in</button><button id="t-new" role="tab" aria-selected="false">Create account</button></div>
+
+      <form id="f-in">
+        <label for="in-id">Username or email</label><input type="text" id="in-id" autocomplete="username" required>
+        <label for="in-pw">Password</label>
+        <div class="pw"><input type="password" id="in-pw" autocomplete="current-password" required><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <button class="primary">Sign in</button>
+        <p class="dim"><a href="#" id="forgot">Forgot password?</a></p>
+        <div class="msg" id="m-in" role="status"></div>
+      </form>
+
+      <form id="f-new" hidden>
+        <label for="n-user">Username</label><input type="text" id="n-user" autocomplete="username" minlength="3" maxlength="20" required>
+        <label for="n-mail">Email address</label><input type="email" id="n-mail" autocomplete="email" required>
+        <label for="n-pw">Password</label>
+        <div class="pw"><input type="password" id="n-pw" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <label for="n-pw2">Confirm password</label>
+        <div class="pw"><input type="password" id="n-pw2" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <button class="primary">Create account</button>
+        <div class="msg" id="m-new" role="status"></div>
+      </form>
+
+      <form id="f-forgot" hidden>
+        <label for="fg-mail">Email address</label><input type="email" id="fg-mail" required>
+        <button class="primary">Send reset link</button> <button type="button" class="alt" id="fg-back">Back</button>
+        <div class="msg" id="m-fg" role="status"></div>
+      </form>
+    </section>
+
+    <div id="dash" hidden>
+      <section class="card">
+        <div id="me"><img id="me-img" alt=""><div><h1 id="me-name"></h1><div class="dim" id="me-mail"></div></div></div>
+        <div id="unv" class="bad" hidden>Your email address is not verified yet. Friends and presence are off until it is.<br>
+          <button id="resend" class="alt">Resend verification email</button><div class="msg" id="m-resend" role="status"></div></div>
+        <button class="alt" id="signout">Sign out</button>
+      </section>
+
+      <h2>Profile picture</h2>
+      <section class="card">
+        <div class="grid">
+          {presets.map(id => <button type="button" data-p={id} title={title(id)}><img alt={title(id)} src={`${API}/avatars/${id}.png`} loading="lazy" /></button>)}
+        </div>
+        <p><button class="alt" id="upload-btn">Upload your own picture…</button><input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <button class="alt" id="clear-pic">Remove picture</button></p>
+        <div class="msg" id="m-pic" role="status"></div>
+      </section>
+
+      <h2>Username</h2>
+      <section class="card"><input type="text" id="u-new" maxlength="20" aria-label="Username"><button class="primary" id="u-save">Change username</button><div class="msg" id="m-user" role="status"></div></section>
+
+      <h2>Email address</h2>
+      <section class="card">
+        <label for="e-new">New address</label><input type="email" id="e-new">
+        <label for="e-pw">Current password</label>
+        <div class="pw"><input type="password" id="e-pw" autocomplete="current-password"><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <button class="primary" id="e-save">Change email address</button><div class="msg" id="m-email" role="status"></div>
+      </section>
+
+      <h2>Password</h2>
+      <section class="card">
+        <label for="p-cur">Current password</label>
+        <div class="pw"><input type="password" id="p-cur" autocomplete="current-password"><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <label for="p-new">New password</label>
+        <div class="pw"><input type="password" id="p-new" autocomplete="new-password" minlength="8" maxlength="128"><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <label for="p-new2">Confirm new password</label>
+        <div class="pw"><input type="password" id="p-new2" autocomplete="new-password" minlength="8" maxlength="128"><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <button class="primary" id="p-save">Change password</button><div class="msg" id="m-pw" role="status"></div>
+      </section>
+
+      <h2>Where you are signed in</h2>
+      <section class="card" id="sessions"></section>
+
+      <h2>Delete account</h2>
+      <section class="card">
+        <p class="dim">This removes your account, friendships and picture for good. It cannot be undone.</p>
+        <label for="d-pw">Password</label>
+        <div class="pw"><input type="password" id="d-pw" autocomplete="current-password"><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <button class="danger" id="d-go">Delete my account</button><div class="msg" id="m-del" role="status"></div>
+      </section>
+    </div>
+
+    <div class="modal" id="crop"><div class="crop"><button class="x" id="c-x" aria-label="Close">×</button><h2>Profile picture</h2>
+      <canvas id="cv" width="320" height="320"></canvas><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom">
+      <button class="primary" id="c-save">Save</button><div class="msg" id="m-crop" role="status"></div></div></div>
+  </main>
+  <script is:inline src="/account-lib.js"></script>
+  <script is:inline src="/account.js"></script>
+</Base>
+<style is:global>
+  main { max-width: 600px; margin: 0 auto; padding: 24px 16px 70px; }
+  .home { display: inline-block; margin-bottom: 14px; text-decoration: none; color: var(--eq-text-dim); }
+  .home:hover, .home:focus-visible { color: var(--eq-accent-light); }
+  main h1 { font-size: 24px; margin: 0 0 4px; color: var(--eq-text); }
+  :root[data-theme='bubbles'] main h1 { text-shadow: 0 2px 8px rgb(0 0 0 / 0.4); }
+  main h2 { font-size: 15px; margin: 26px 0 8px; color: var(--eq-accent); letter-spacing: .04em; }
+  .card {
+    background: color-mix(in srgb, var(--eq-panel) 90%, transparent); border: 1px solid var(--eq-border-strong); padding: 18px;
+  }
+  label { display: block; margin: 12px 0 4px; color: var(--eq-text-dim); font-size: 12px; }
+  main input[type=text], main input[type=email], main input[type=password] {
+    width: 100%; padding: 9px 10px; background: var(--eq-input); border: 1px solid var(--eq-border-strong); color: var(--eq-text); font: inherit; font-size: 14px;
+  }
+  main input:focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 0; }
+  .pw { position: relative; }
+  .pw input { padding-right: 40px; }
+  .eye {
+    position: absolute; right: 2px; top: 2px; bottom: 2px; width: 36px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; color: var(--eq-text-dim); cursor: pointer;
+  }
+  .eye:hover, .eye:focus-visible { color: var(--eq-accent-light); }
+  .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .eye .slash { display: none; }
+  .eye.on .slash { display: inline; }
+  main button {
+    margin-top: 12px; padding: 9px 16px; font: inherit; font-size: 13px; font-weight: 700; color: var(--eq-text); cursor: pointer;
+    background: var(--eq-button); border: 1px solid var(--eq-border-strong); transition: background-color .15s ease, border-color .15s ease;
+  }
+  main button:hover, main button:focus-visible { background: var(--eq-button-hover); border-color: var(--eq-button-hover-border); }
+  main button:active { background: var(--eq-button-pressed); }
+  main button.primary { background: var(--eq-primary); border-color: transparent; color: var(--eq-on-primary); }
+  main button.primary:hover, main button.primary:focus-visible { background: var(--eq-primary-hover); }
+  main button.danger { background: var(--eq-danger); border-color: transparent; color: #1a0a0a; }
+  main button:disabled { opacity: .5; cursor: default; }
+  .eye { margin-top: 0; border: 0; background: transparent; }
+  .eye:hover, .eye:focus-visible, .eye:active { background: transparent; border: 0; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+  .tabs button { margin: 0; flex: 1; }
+  .tabs button.on { background: var(--eq-primary); border-color: transparent; color: var(--eq-on-primary); }
+  .dim { color: var(--eq-text-dim); font-size: 13px; }
+  .msg { margin-top: 12px; min-height: 1.2em; font-size: 13px; }
+  .bad { color: var(--eq-danger); } .ok { color: var(--eq-ok); }
+  #dash .card + h2 { margin-top: 26px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 380px; }
+  .grid button { margin: 0; padding: 3px; aspect-ratio: 1; border-radius: 50%; background: var(--eq-input); border: 2px solid var(--eq-border); }
+  .grid button.sel { border-color: var(--eq-accent-light); }
+  .grid img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--eq-border); }
+  .row:first-child { border-top: 0; }
+  .row button { margin: 0; }
+  #me { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  #me img { width: 56px; height: 56px; border-radius: 50%; background: var(--eq-input); }
+  .modal { position: fixed; inset: 0; background: var(--eq-scrim); display: none; align-items: center; justify-content: center; z-index: 9; }
+  .modal.on { display: flex; }
+  .crop { background: var(--eq-dialog); border: 1px solid var(--eq-border-strong); padding: 16px; width: min(360px, 94vw); position: relative; }
+  .crop h2 { margin-top: 0; }
+  .crop .x { position: absolute; top: 6px; right: 6px; margin: 0; padding: 0 10px; background: transparent; border: 0; font-size: 22px; line-height: 1.4; }
+  #zoom { width: 100%; margin-top: 10px; }
+  canvas { width: 100%; height: auto; touch-action: none; cursor: grab; background: #000; display: block; }
+  @media (prefers-reduced-motion: reduce) { main button { transition: none; } }
+</style>
