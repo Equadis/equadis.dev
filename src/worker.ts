@@ -5,6 +5,20 @@ export interface Env {
 const APEX = 'equadis.dev';
 const RAW_DOCS = 'https://raw.githubusercontent.com/Equadis/OctoBot/main/docs/';
 
+const ACCOUNT_API = 'https://accounts.equadis.dev';
+
+/**
+ * The account page signs people in, so it gets a strict policy: its own scripts only, and the only network it may talk to or load pictures from
+ * is the account service. (Astro's own styles are inline, hence 'unsafe-inline' for style only.)
+ */
+export function accountPolicy(pathname: string): string | null {
+  if (pathname !== '/account' && pathname !== '/account/') return null;
+  return [
+    "default-src 'none'", "script-src 'self'", "style-src 'self' 'unsafe-inline'", `img-src 'self' ${ACCOUNT_API} blob: data:`,
+    `connect-src ${ACCOUNT_API}`, "form-action 'none'", "frame-ancestors 'none'", "base-uri 'none'"
+  ].join('; ');
+}
+
 /** Pure routing decision, unit-tested: returns the redirect target for a request URL, or null to serve it. */
 export function redirectFor(input: string): string | null {
   const url = new URL(input);
@@ -46,6 +60,8 @@ export default {
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+    const policy = accountPolicy(url.pathname);
+    if (policy) { headers.set('Content-Security-Policy', policy); headers.set('X-Frame-Options', 'DENY'); headers.set('Cache-Control', 'no-store'); }
     return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
   }
 };

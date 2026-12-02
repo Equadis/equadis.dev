@@ -20,6 +20,15 @@ Live measurements (`live.json`, `online-history.json`, `status/latest.json`, `st
 few minutes in the OctoBot repo. The Worker reads those from `raw.githubusercontent.com` (60 s edge cache) and falls back to the
 copy from the last deploy, so data commits never need a redeploy.
 
+## The account page (`/account`)
+
+`src/pages/account.astro` + `public/account.js` are the public face of the account service. The service itself stays at
+`accounts.equadis.dev` (same Worker, same Durable Object, same data; EqUpdater signs in there with PKCE). The page calls its API from the
+browser with the service's session cookie: `equadis.dev` and `accounts.equadis.dev` are one site, so the host-only `SameSite=Strict` cookie
+is sent, and the service answers CORS only for `https://equadis.dev` (and `www`). The page has its own strict Content-Security-Policy
+(`src/worker.ts`). **Deploy order: the account service first (CORS and the redirect from its old `/account`), then this site.** The old page
+at `accounts.equadis.dev/account` redirects here.
+
 ## Automatic deployment
 
 `.github/workflows/deploy.yml` builds and deploys on: push to `main`, manual run, and `repository_dispatch` of type `octobot-updated`
