@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Name from '../components/Name.astro';
 
 // The account service stays at accounts.equadis.dev (same data, same sign-in for EqUpdater); this page is its public face.
 const API = 'https://accounts.equadis.dev';
@@ -12,7 +13,7 @@ const presets = [...A.map(r => `${r}_male`), ...A.map(r => `${r}_female`), ...H.
 ---
 <Base title="Account · Equadis">
   <main data-api={API}>
-    <a class="home" href="/">← Equadis.dev</a>
+    <a class="home" href="/">← <Name text="Equadis.dev" /></a>
 
     <section class="card" id="auth">
       <h1>Your account</h1>

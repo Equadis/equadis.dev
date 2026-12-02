@@ -14,8 +14,12 @@ test('every project route exists', () => {
 
 test('homepage: title, four tiles in order, theme script in head, Bubbles default', () => {
   const html = read('index.html');
-  assert.match(html, /<h1[^>]*>Equadis\.dev<\/h1>/);
-  const tiles = [...html.matchAll(/<a[^>]*class="[^"]*tile[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[1], m[2]]);
+  assert.match(html, /<h1[^>]*><span class="name">Equadis<span class="hi">\.dev<\/span><\/span><\/h1>/);      // ".dev" in the brand yellow
+  assert.match(html, /\.name \.hi\{color:#c99a3d\}/);
+  assert.match(html, /:where\(:root\[data-theme=["']?bubbles["']?\] \*\)\{border-radius:1px\}/);          // Bubbles: soft 1px corners
+  const plain = h => h.replace(/<span class="name">([^<]*)<span class="hi">([^<]*)<\/span><\/span>/g, '$1$2');
+  const tiles = [...plain(html).matchAll(/<a[^>]*class="[^"]*tile[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[1], m[2]]);
+  assert.match(html, /Eq<span class="hi">Updater<\/span>/);                                                     // and "Updater"
   assert.deepEqual(tiles, [['/octobot/', 'OctoBot'], ['/equpdater/', 'EqUpdater'], ['/eqvoice/', 'EqVoice'], ['/eqazeroth/', 'EqAzeroth: Reimagined']]);
   assert.match(html, /<html[^>]*data-theme="bubbles"/);
   assert.ok(html.indexOf('/theme.js') < html.indexOf('<body'), 'theme script runs in <head>, before first paint');

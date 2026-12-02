@@ -1,12 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
+import Name from '../components/Name.astro';
 import {projects} from '../projects';
 ---
 <Base title="Equadis.dev">
   <main>
-    <h1>Equadis.dev</h1>
+    <h1><Name text="Equadis.dev" /></h1>
     <nav class="grid" aria-label="Projects">
-      {projects.map(p => <a class="tile" href={p.href}>{p.name}</a>)}
+      {projects.map(p => <a class="tile" href={p.href}><Name text={p.name} /></a>)}
     </nav>
   </main>
 </Base>
