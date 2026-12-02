@@ -32,6 +32,9 @@ const {title} = Astro.props;
   @media (prefers-reduced-motion: reduce) {
     :root[data-theme='bubbles'] body::before { background-image: url('/assets/bubbles-still.png'); }
   }
+  /* Bubbles: no sharp 90-degree corners. One pixel of softness on every box; anything with its own radius (round avatars) keeps it,
+     because the zero-specificity :where() loses to every rule that sets a radius itself. */
+  :where(:root[data-theme='bubbles'] *) { border-radius: 1px; }
   a { color: var(--eq-link); }
   :focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 2px; }
 </style>

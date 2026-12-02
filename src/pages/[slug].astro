@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Name from '../components/Name.astro';
 import {placeholders} from '../projects';
 
 export function getStaticPaths() {
@@ -9,8 +10,8 @@ const {name} = Astro.props;
 ---
 <Base title={`${name} · Equadis.dev`}>
   <main>
-    <h1>{name}</h1>
-    <a href="/">Equadis.dev</a>
+    <h1><Name text={name} /></h1>
+    <a href="/"><Name text="Equadis.dev" /></a>
   </main>
 </Base>
 <style>

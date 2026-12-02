@@ -1,0 +1,12 @@
+---
+// A product name with its brand colour: "Equadis.dev" -> ".dev" in the yellow, "EqUpdater" -> "Updater" in the yellow.
+// The text stays one piece for screen readers and copy/paste; only the colour is split.
+interface Props {text: string}
+const {text} = Astro.props;
+const m = /^(Equadis)(\.dev)$/.exec(text) ?? /^(Eq)(Updater)$/.exec(text);
+---
+{m ? <span class="name">{m[1]}<span class="hi">{m[2]}</span></span> : text}
+<style is:global>
+  .name .hi { color: #c99a3d; }
+  :root[data-theme='light'] .name .hi { color: #9a6f14; }   /* the same yellow, a shade darker so it reads on white */
+</style>
