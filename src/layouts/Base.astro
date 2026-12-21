@@ -8,6 +8,7 @@ const {title} = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>{title}</title>
+    <slot name="head" />
     <link rel="stylesheet" href="/themes.css" />
     <!-- Blocking on purpose: applies the stored theme before first paint, so there is no flash. -->
     <script is:inline src="/theme.js"></script>

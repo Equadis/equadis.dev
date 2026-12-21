@@ -1,0 +1,75 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="PegTracker">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <main>
+    <h1>PegTracker</h1>
+    <p id="status" role="status">Loading…</p>
+    <section id="cards" class="cards" aria-label="Characters"></section>
+
+    <form id="filters" class="panel filters">
+      <label>Character
+        <select name="character"><option value="">Both</option><option>Orkpegger</option><option>Elfpegger</option></select>
+      </label>
+      <label>From <input type="date" name="from" /></label>
+      <label>To <input type="date" name="to" /></label>
+      <button type="reset">Clear</button>
+    </form>
+
+    <section class="panel">
+      <h2>Map</h2>
+      <p class="note">The game reports the zone only. A dot marks the middle of a zone, not where the character stood.</p>
+      <div class="maps">
+        <figure><figcaption>Kalimdor</figcaption><svg id="map1" role="img" aria-label="Zones visited in Kalimdor"></svg></figure>
+        <figure><figcaption>Eastern Kingdoms</figcaption><svg id="map0" role="img" aria-label="Zones visited in the Eastern Kingdoms"></svg></figure>
+      </div>
+      <p id="zone" class="note" aria-live="polite">Select a zone to see the time spent there.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Time in each location</h2>
+      <div class="scroll"><table><thead><tr><th>Character</th><th>Location</th><th>Time</th></tr></thead><tbody id="totals"></tbody></table></div>
+    </section>
+
+    <section class="panel">
+      <h2>Movement history</h2>
+      <p id="truncated" class="note" hidden>Only the latest 2,000 entries are shown. Narrow the dates to see older ones.</p>
+      <div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Character</th><th>What</th><th>Duration</th></tr></thead><tbody id="history"></tbody></table></div>
+    </section>
+  </main>
+  <script is:inline type="module" src="/pegtracker.js"></script>
+</Base>
+<style is:global>
+  main { width: min(1100px, 100%); margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
+  h1 { margin: 0; font-size: 28px; }
+  h2 { margin: 0 0 8px; font-size: 16px; color: var(--eq-accent-light); }
+  .note, #status, figcaption { color: var(--eq-text-dim); margin: 4px 0; }
+  .panel, .card { background: color-mix(in srgb, var(--eq-panel) 92%, transparent); border: 1px solid var(--eq-border-strong); padding: 14px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card h2 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
+  .card dt { color: var(--eq-text-dim); }
+  .card dd { margin: 0; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--eq-text-dim); }
+  .dot.online { background: var(--eq-ok); }
+  .dot.offline { background: var(--eq-danger); }
+  .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
+  .filters label { display: flex; flex-direction: column; gap: 4px; color: var(--eq-text-dim); }
+  select, input, button { font: inherit; color: var(--eq-text); background: var(--eq-input); border: 1px solid var(--eq-border-strong); padding: 6px 8px; }
+  button { background: var(--eq-button); cursor: pointer; }
+  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  figure { margin: 0; }
+  svg { width: 100%; height: 560px; background: var(--eq-input); }
+  svg rect { fill: transparent; stroke: var(--eq-border); vector-effect: non-scaling-stroke; cursor: pointer; }
+  svg rect.visited { fill: color-mix(in srgb, var(--eq-accent) 35%, transparent); stroke: var(--eq-accent-light); }
+  svg text { fill: var(--eq-text); font-size: 420px; text-anchor: middle; pointer-events: none; }
+  .horde { color: #e0655a; }
+  .alliance { color: #6ea8fe; }
+  svg polyline { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .7; pointer-events: none; }
+  svg circle { fill: currentColor; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .scroll { max-height: 420px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--eq-border); white-space: nowrap; }
+  th { color: var(--eq-text-dim); position: sticky; top: 0; background: var(--eq-panel); }
+</style>
