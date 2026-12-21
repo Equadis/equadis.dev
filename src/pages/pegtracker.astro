@@ -52,6 +52,8 @@ import Base from '../layouts/Base.astro';
   .now { text-align: center; border-color: var(--eq-accent-light); }
   .now .place { font-size: 34px; font-weight: 700; margin: 0; }
   .now .who { color: var(--eq-text-dim); margin: 0 0 8px; }
+  .now .place.live::before, .now .place.live::after { content: '\26A0\FE0E'; color: #ffcc00; margin: 0 14px; animation: blink 1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
   .now.alert { animation: alert 0.6s step-end 6; }
   @keyframes alert { 50% { background: var(--eq-danger); } }
   .note, #status, figcaption { color: var(--eq-text-dim); margin: 4px 0; }

@@ -172,7 +172,7 @@ function warn() {
     const tone = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + i * 0.25;
     tone.type = 'square';
     tone.frequency.value = i % 2 ? 660 : 990;
-    gain.gain.value = 0.15;
+    gain.gain.value = 0.1;
     tone.connect(gain).connect(audio.destination);
     tone.start(at);
     tone.stop(at + 0.2);
@@ -210,7 +210,7 @@ function banner() {
   const shown = online.length ? online : latest ? [latest] : [];
   const place = c => zoneName(c.online ? c.area : lastZones[c.name]?.area);
   document.getElementById('where').replaceChildren(...shown.flatMap(c => [
-    el('p', place(c), {class: 'place'}),
+    el('p', place(c), {class: online.length ? 'place live' : 'place'}),
     el('p', `${c.name}: ${online.length ? 'online now' : c.stale ? `tracker not reporting, last seen ${when(c.lastSeenAt)}` : `offline, last seen ${when(c.lastSeenAt)}`}`, {class: 'who'})
   ]));
   if (!shown.length) document.getElementById('where').replaceChildren(el('p', 'Not seen yet', {class: 'place'}));
