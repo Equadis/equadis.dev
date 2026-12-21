@@ -2,6 +2,10 @@ const API = ['localhost', '127.0.0.1'].includes(location.hostname) ? '' : 'https
 const CLASSES = {1: 'Warrior', 2: 'Paladin', 3: 'Hunter', 4: 'Rogue', 5: 'Priest', 7: 'Shaman', 8: 'Mage', 9: 'Warlock', 11: 'Druid'};
 const form = document.getElementById('filters');
 let zones = {}, characters = [], rows = [], loaded = '', loadedAt = 0, selected = null;
+// Last zone of each offline character, read from unfiltered history so the date filter cannot hide it.
+const lastZones = {}, seen = {};
+const soundButton = document.getElementById('sound');
+let audio = null, soundOn = localStorage.getItem('pegSound') === 'on';
 
 const el = (tag, text, attrs = {}) => {
   const node = document.createElement(tag);
@@ -52,7 +56,7 @@ function cards() {
     const add = (k, v) => list.append(el('dt', k), el('dd', v));
     add('Status', label);
     if (c.online !== null) {
-      const lastZone = c.online ? c.area : rows.find(r => r.character === c.name && r.online)?.area;
+      const lastZone = c.online ? c.area : lastZones[c.name]?.area;
       add(c.online && known ? 'Location' : 'Last location', zoneName(lastZone));
       add(c.online ? 'In this zone since' : 'Offline since', when(c.since));
       add('Last seen', c.lastSeenAt ? when(c.lastSeenAt) : 'Not seen online yet');
@@ -148,7 +152,73 @@ function maps() {
   }
 }
 
+function soundLabel() {
+  const blocked = soundOn && audio?.state !== 'running';
+  soundButton.textContent = blocked ? 'Click anywhere to enable the warning sound' : soundOn ? 'Warning sound on (click to mute)' : 'Turn warning sound on';
+  soundButton.setAttribute('aria-pressed', String(soundOn));
+}
+
+/** Browsers only let a page make noise after the visitor has clicked or typed on it. */
+async function unlock() {
+  audio ??= new AudioContext();
+  audio.onstatechange = soundLabel;
+  if (audio.state !== 'running') await audio.resume();
+  soundLabel();
+}
+
+function warn() {
+  if (!soundOn || audio?.state !== 'running') return;
+  for (let i = 0; i < 6; i++) {
+    const tone = audio.createOscillator(), gain = audio.createGain(), at = audio.currentTime + i * 0.25;
+    tone.type = 'square';
+    tone.frequency.value = i % 2 ? 660 : 990;
+    gain.gain.value = 0.15;
+    tone.connect(gain).connect(audio.destination);
+    tone.start(at);
+    tone.stop(at + 0.2);
+  }
+}
+
+/** Sounds when a character comes online or changes zone. The first reading only sets the baseline. */
+function watch() {
+  let alert = false;
+  for (const c of characters) {
+    if (c.stale) continue;
+    const before = seen[c.name];
+    if (before && c.online && (!before.online || before.area !== c.area)) alert = true;
+    seen[c.name] = {online: c.online, area: c.area};
+  }
+  if (!alert) return;
+  warn();
+  const panel = document.getElementById('now');
+  panel.classList.remove('alert');
+  void panel.offsetWidth;
+  panel.classList.add('alert');
+}
+
+async function findLastZones() {
+  await Promise.all(characters.filter(c => c.online === false && lastZones[c.name]?.since !== c.since).map(async c => {
+    const data = await json('/api/peg/history?character=' + encodeURIComponent(c.name));
+    lastZones[c.name] = {since: c.since, area: data.history.find(r => r.online)?.area};
+  }));
+}
+
+/** The banner shows whoever is online; with nobody online, whoever was seen most recently. */
+function banner() {
+  const online = characters.filter(c => c.online && !c.stale);
+  const latest = [...characters].filter(c => c.lastSeenAt).sort((a, b) => Date.parse(b.lastSeenAt) - Date.parse(a.lastSeenAt))[0];
+  const shown = online.length ? online : latest ? [latest] : [];
+  const place = c => zoneName(c.online ? c.area : lastZones[c.name]?.area);
+  document.getElementById('where').replaceChildren(...shown.flatMap(c => [
+    el('p', place(c), {class: 'place'}),
+    el('p', `${c.name}: ${online.length ? 'online now' : c.stale ? `tracker not reporting, last seen ${when(c.lastSeenAt)}` : `offline, last seen ${when(c.lastSeenAt)}`}`, {class: 'who'})
+  ]));
+  if (!shown.length) document.getElementById('where').replaceChildren(el('p', 'Not seen yet', {class: 'place'}));
+  document.title = online.length ? `${online.map(place).join(', ')} | PegTracker` : 'PegTracker';
+}
+
 function render() {
+  banner();
   cards(); historyTable(); totals(); maps(); zoneDetail();
 }
 
@@ -157,6 +227,8 @@ async function refresh(force = false) {
   try {
     const state = await json('/api/peg/state');
     characters = state.characters;
+    watch();
+    await findLastZones();
     const params = new URLSearchParams();
     const {from, to} = range();
     if (form.elements.character.value) params.set('character', form.elements.character.value);
@@ -180,7 +252,19 @@ async function refresh(force = false) {
 
 form.addEventListener('change', () => refresh(true));
 form.addEventListener('reset', () => setTimeout(() => refresh(true)));
+soundButton.addEventListener('click', async () => {
+  // A click on a remembered but still blocked setting enables it; otherwise it toggles.
+  soundOn = soundButton.textContent.startsWith('Click') || !soundOn;
+  localStorage.setItem('pegSound', soundOn ? 'on' : 'off');
+  if (soundOn) { await unlock(); warn(); }
+  soundLabel();
+});
+for (const type of ['pointerdown', 'keydown']) {
+  document.addEventListener(type, event => { if (soundOn && event.target !== soundButton) unlock(); });
+}
+soundLabel();
 zones = await (await fetch('/pegtracker-zones.json')).json();
 await refresh(true);
-setInterval(() => { if (!document.hidden) refresh(); }, 30000);
+// Keeps polling in a background tab, so the warning can still sound.
+setInterval(() => refresh(), 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
