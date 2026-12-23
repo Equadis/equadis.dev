@@ -54,3 +54,12 @@ test('the OctoBot copy has no root-absolute asset paths (it must work under /oct
     assert.deepEqual(bad, [], p);
   }
 });
+
+test('the unlisted pet page shows every form with its picture', () => {
+  const html = read('pet/index.html');
+  assert.match(html, /noindex/);
+  const images = [...html.matchAll(/<img[^>]*src="(\/pet\/\d+\.png)"/g)].map(m => m[1]);
+  assert.ok(images.length > 80, String(images.length));
+  for (const src of images) assert.ok(existsSync(join(dist, src)), src);
+  assert.ok(!read('index.html').includes('href="/pet'), 'not linked from the homepage');
+});
