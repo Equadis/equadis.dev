@@ -1,0 +1,653 @@
+[
+ {
+  "label": "Boar",
+  "rarity": "common",
+  "rank": 0,
+  "max": 11,
+  "stages": [
+   {
+    "level": 1,
+    "display": 607,
+    "name": "Crag Piglet"
+   },
+   {
+    "level": 7,
+    "display": 2453,
+    "name": "Agam'ar"
+   }
+  ]
+ },
+ {
+  "label": "Squirrel",
+  "rarity": "common",
+  "rank": 0,
+  "max": 12,
+  "stages": [
+   {
+    "level": 1,
+    "display": 134,
+    "name": "Red Squirrel"
+   },
+   {
+    "level": 7,
+    "display": 18243,
+    "name": "Zebra"
+   }
+  ]
+ },
+ {
+  "label": "Rat",
+  "rarity": "common",
+  "rank": 0,
+  "max": 10,
+  "stages": [
+   {
+    "level": 1,
+    "display": 1141,
+    "name": "Sewer Pup"
+   },
+   {
+    "level": 6,
+    "display": 21278,
+    "name": "Old Quillback"
+   }
+  ]
+ },
+ {
+  "label": "Crab",
+  "rarity": "common",
+  "rank": 0,
+  "max": 10,
+  "stages": [
+   {
+    "level": 1,
+    "display": 342,
+    "name": "Tiny Crab"
+   },
+   {
+    "level": 6,
+    "display": 1246,
+    "name": "Lobstrok"
+   }
+  ]
+ },
+ {
+  "label": "Rabbit",
+  "rarity": "common",
+  "rank": 0,
+  "max": 11,
+  "stages": [
+   {
+    "level": 1,
+    "display": 328,
+    "name": "Kit"
+   },
+   {
+    "level": 7,
+    "display": 18829,
+    "name": "Talbuk"
+   }
+  ]
+ },
+ {
+  "label": "Chicken",
+  "rarity": "common",
+  "rank": 0,
+  "max": 12,
+  "stages": [
+   {
+    "level": 1,
+    "display": 304,
+    "name": "Hen"
+   },
+   {
+    "level": 7,
+    "display": 20930,
+    "name": "Gold Crane"
+   }
+  ]
+ },
+ {
+  "label": "Wolf",
+  "rarity": "common",
+  "rank": 0,
+  "max": 13,
+  "stages": [
+   {
+    "level": 1,
+    "display": 161,
+    "name": "Wolf Pup"
+   },
+   {
+    "level": 8,
+    "display": 246,
+    "name": "Dire Wolf"
+   }
+  ]
+ },
+ {
+  "label": "Pond Frog",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 18,
+  "stages": [
+   {
+    "level": 1,
+    "display": 901,
+    "name": "Pond Frog"
+   },
+   {
+    "level": 10,
+    "display": 21276,
+    "name": "Wizard Frog"
+   },
+   {
+    "level": 18,
+    "display": 20474,
+    "name": "Gold Frog"
+   }
+  ]
+ },
+ {
+  "label": "Swamp Frog",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 20,
+  "stages": [
+   {
+    "level": 1,
+    "display": 20475,
+    "name": "Swamp Frog"
+   },
+   {
+    "level": 11,
+    "display": 20473,
+    "name": "Dream Frog"
+   },
+   {
+    "level": 20,
+    "display": 20472,
+    "name": "Void Frog"
+   }
+  ]
+ },
+ {
+  "label": "Turtle",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 22,
+  "stages": [
+   {
+    "level": 1,
+    "display": 16259,
+    "name": "Hatchling"
+   },
+   {
+    "level": 12,
+    "display": 2307,
+    "name": "White Turtle"
+   },
+   {
+    "level": 22,
+    "display": 1244,
+    "name": "Elder Tortoise"
+   }
+  ]
+ },
+ {
+  "label": "Spider",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 17,
+  "stages": [
+   {
+    "level": 1,
+    "display": 30,
+    "name": "Mine Skitter"
+   },
+   {
+    "level": 9,
+    "display": 963,
+    "name": "Red Widow"
+   },
+   {
+    "level": 17,
+    "display": 15928,
+    "name": "Broodmother"
+   }
+  ]
+ },
+ {
+  "label": "Snake",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 15,
+  "stages": [
+   {
+    "level": 1,
+    "display": 1206,
+    "name": "Black Adder"
+   },
+   {
+    "level": 8,
+    "display": 11034,
+    "name": "Sun Serpent"
+   },
+   {
+    "level": 15,
+    "display": 2699,
+    "name": "Winged Serpent"
+   }
+  ]
+ },
+ {
+  "label": "Scorpion",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 18,
+  "stages": [
+   {
+    "level": 1,
+    "display": 2487,
+    "name": "Stinger"
+   },
+   {
+    "level": 10,
+    "display": 21748,
+    "name": "Scarlet Scorpid"
+   },
+   {
+    "level": 18,
+    "display": 21246,
+    "name": "Iron Scorpid"
+   }
+  ]
+ },
+ {
+  "label": "Kodo",
+  "rarity": "uncommon",
+  "rank": 0,
+  "max": 20,
+  "stages": [
+   {
+    "level": 1,
+    "display": 179,
+    "name": "Kodo"
+   },
+   {
+    "level": 11,
+    "display": 7933,
+    "name": "Pack Kodo"
+   },
+   {
+    "level": 20,
+    "display": 14349,
+    "name": "Great White Kodo"
+   }
+  ]
+ },
+ {
+  "label": "Raptor",
+  "rarity": "rare",
+  "rank": 1,
+  "max": 30,
+  "stages": [
+   {
+    "level": 1,
+    "display": 180,
+    "name": "Raptor Runt"
+   },
+   {
+    "level": 16,
+    "display": 1959,
+    "name": "Red Raptor"
+   },
+   {
+    "level": 30,
+    "display": 20919,
+    "name": "Golden Raptor"
+   }
+  ]
+ },
+ {
+  "label": "Tiger",
+  "rarity": "rare",
+  "rank": 1,
+  "max": 35,
+  "stages": [
+   {
+    "level": 1,
+    "display": 20382,
+    "name": "White Cub"
+   },
+   {
+    "level": 18,
+    "display": 599,
+    "name": "Night Panther"
+   },
+   {
+    "level": 35,
+    "display": 18142,
+    "name": "Spectral Tiger"
+   }
+  ]
+ },
+ {
+  "label": "Murloc",
+  "rarity": "rare",
+  "rank": 1,
+  "max": 25,
+  "stages": [
+   {
+    "level": 1,
+    "display": 15369,
+    "name": "Tadpole"
+   },
+   {
+    "level": 13,
+    "display": 188,
+    "name": "Murloc Warrior"
+   },
+   {
+    "level": 25,
+    "display": 20921,
+    "name": "Murloc Titan"
+   }
+  ]
+ },
+ {
+  "label": "Bear",
+  "rarity": "rare",
+  "rank": 1,
+  "max": 32,
+  "stages": [
+   {
+    "level": 1,
+    "display": 16189,
+    "name": "Snow Cub"
+   },
+   {
+    "level": 17,
+    "display": 706,
+    "name": "Black Bear"
+   },
+   {
+    "level": 32,
+    "display": 18492,
+    "name": "War Bear"
+   }
+  ]
+ },
+ {
+  "label": "Black Whelp",
+  "rarity": "epic",
+  "rank": 2,
+  "max": 55,
+  "stages": [
+   {
+    "level": 1,
+    "display": 387,
+    "name": "Black Whelpling"
+   },
+   {
+    "level": 19,
+    "display": 143,
+    "name": "Black Scalebane"
+   },
+   {
+    "level": 37,
+    "display": 6369,
+    "name": "Black Drake"
+   },
+   {
+    "level": 55,
+    "display": 8570,
+    "name": "Onyxia"
+   }
+  ]
+ },
+ {
+  "label": "Emerald Whelp",
+  "rarity": "epic",
+  "rank": 2,
+  "max": 50,
+  "stages": [
+   {
+    "level": 1,
+    "display": 621,
+    "name": "Emerald Whelpling"
+   },
+   {
+    "level": 17,
+    "display": 181,
+    "name": "Green Scalebane"
+   },
+   {
+    "level": 34,
+    "display": 5145,
+    "name": "Green Drake"
+   },
+   {
+    "level": 50,
+    "display": 15366,
+    "name": "Emeriss"
+   }
+  ]
+ },
+ {
+  "label": "Azure Whelp",
+  "rarity": "epic",
+  "rank": 2,
+  "max": 50,
+  "stages": [
+   {
+    "level": 1,
+    "display": 6293,
+    "name": "Azure Whelpling"
+   },
+   {
+    "level": 17,
+    "display": 196,
+    "name": "Blue Scalebane"
+   },
+   {
+    "level": 34,
+    "display": 20450,
+    "name": "Blue Drake"
+   },
+   {
+    "level": 50,
+    "display": 11460,
+    "name": "Azuregos"
+   }
+  ]
+ },
+ {
+  "label": "Bronze Whelp",
+  "rarity": "epic",
+  "rank": 2,
+  "max": 45,
+  "stages": [
+   {
+    "level": 1,
+    "display": 6292,
+    "name": "Bronze Whelpling"
+   },
+   {
+    "level": 16,
+    "display": 177,
+    "name": "Bronze Scalebane"
+   },
+   {
+    "level": 30,
+    "display": 6370,
+    "name": "Bronze Drake"
+   },
+   {
+    "level": 45,
+    "display": 2719,
+    "name": "Anachronos"
+   }
+  ]
+ },
+ {
+  "label": "Crimson Whelp",
+  "rarity": "epic",
+  "rank": 2,
+  "max": 50,
+  "stages": [
+   {
+    "level": 1,
+    "display": 505,
+    "name": "Crimson Whelpling"
+   },
+   {
+    "level": 17,
+    "display": 363,
+    "name": "Red Scalebane"
+   },
+   {
+    "level": 34,
+    "display": 5645,
+    "name": "Red Drake"
+   },
+   {
+    "level": 50,
+    "display": 13992,
+    "name": "Vaelastrasz"
+   }
+  ]
+ },
+ {
+  "label": "Chromatic Whelp",
+  "rarity": "legendary",
+  "rank": 3,
+  "max": 80,
+  "stages": [
+   {
+    "level": 1,
+    "display": 10095,
+    "name": "Chromatic Whelp"
+   },
+   {
+    "level": 21,
+    "display": 182,
+    "name": "Pale Scalebane"
+   },
+   {
+    "level": 41,
+    "display": 20451,
+    "name": "Twilight Drake"
+   },
+   {
+    "level": 60,
+    "display": 14308,
+    "name": "Black Drakonid"
+   },
+   {
+    "level": 80,
+    "display": 11380,
+    "name": "Nefarian"
+   }
+  ]
+ },
+ {
+  "label": "Ember Imp",
+  "rarity": "legendary",
+  "rank": 3,
+  "max": 80,
+  "stages": [
+   {
+    "level": 1,
+    "display": 12190,
+    "name": "Ember Imp"
+   },
+   {
+    "level": 21,
+    "display": 21596,
+    "name": "Core Golem"
+   },
+   {
+    "level": 41,
+    "display": 1070,
+    "name": "Living Flame"
+   },
+   {
+    "level": 60,
+    "display": 20778,
+    "name": "Molten Lord"
+   },
+   {
+    "level": 80,
+    "display": 11121,
+    "name": "Ragnaros"
+   }
+  ]
+ },
+ {
+  "label": "Jungle Snake",
+  "rarity": "legendary",
+  "rank": 3,
+  "max": 70,
+  "stages": [
+   {
+    "level": 1,
+    "display": 1986,
+    "name": "Jungle Snake"
+   },
+   {
+    "level": 18,
+    "display": 20633,
+    "name": "Storm Serpent"
+   },
+   {
+    "level": 36,
+    "display": 3006,
+    "name": "Black Wind Serpent"
+   },
+   {
+    "level": 53,
+    "display": 18386,
+    "name": "Gold Wing"
+   },
+   {
+    "level": 70,
+    "display": 15295,
+    "name": "Hakkar"
+   }
+  ]
+ },
+ {
+  "label": "Little Lich",
+  "rarity": "legendary",
+  "rank": 3,
+  "max": 75,
+  "stages": [
+   {
+    "level": 1,
+    "display": 18925,
+    "name": "Little Lich"
+   },
+   {
+    "level": 20,
+    "display": 10690,
+    "name": "Pale Banshee"
+   },
+   {
+    "level": 38,
+    "display": 1245,
+    "name": "Bone Mage"
+   },
+   {
+    "level": 57,
+    "display": 7919,
+    "name": "Lich"
+   },
+   {
+    "level": 75,
+    "display": 15945,
+    "name": "Kel'Thuzad"
+   }
+  ]
+ }
+]

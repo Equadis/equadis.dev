@@ -60,8 +60,8 @@ export default {
     const headers = new Headers(response.headers);
     headers.set('X-Content-Type-Options', 'nosniff');
     headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-    // Unlisted page: reachable by address, kept out of search engines.
-    if (url.pathname.startsWith('/pegtracker')) headers.set('X-Robots-Tag', 'noindex, nofollow');
+    // Unlisted pages: reachable by address, kept out of search engines.
+    if (url.pathname.startsWith('/pegtracker') || url.pathname.startsWith('/pet')) headers.set('X-Robots-Tag', 'noindex, nofollow');
     const policy = accountPolicy(url.pathname);
     if (policy) { headers.set('Content-Security-Policy', policy); headers.set('X-Frame-Options', 'DENY'); headers.set('Cache-Control', 'no-store'); }
     return new Response(response.body, {status: response.status, statusText: response.statusText, headers});
