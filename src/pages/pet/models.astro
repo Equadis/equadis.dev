@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+---
+<Base title="EqPet model picker">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <main>
+    <h1>EqPet model picker</h1>
+    <p>Every creature model in the game. Click pictures to build a line, youngest first, then copy it.</p>
+    <form id="filters">
+      <input type="search" name="text" placeholder="Search: frog, tiger, whelp" aria-label="Search by name" />
+      <select name="family" aria-label="Family"><option value="">All families</option></select>
+      <div id="colours" role="group" aria-label="Colour"></div>
+    </form>
+    <p id="count" role="status">Loading…</p>
+    <div id="grid"></div>
+    <button type="button" id="more" hidden>Show more</button>
+    <aside id="line">
+      <label>Line name <input id="name" type="text" placeholder="Frog" /></label>
+      <ol id="picked"></ol>
+      <button type="button" id="copy">Copy line</button>
+      <button type="button" id="clear">Clear</button>
+      <textarea id="out" readonly rows="2" aria-label="Line as text"></textarea>
+    </aside>
+  </main>
+</Base>
+<script src="../../scripts/pet-models.ts"></script>
+
+<style is:global>
+  main { max-width: 1200px; margin: 0 auto; padding: 16px 16px 230px; }
+  #filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #filters input, #filters select { font: inherit; padding: 4px 8px; }
+  #colours { display: flex; flex-wrap: wrap; gap: 4px; }
+  #colours button { border: 2px solid transparent; border-radius: 12px; padding: 3px 10px; cursor: pointer; }
+  #colours button[aria-pressed='true'] { border-color: #e4bd67; font-weight: bold; }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+  #grid button { background: rgba(6, 19, 45, .82); color: #eee9dc; border: 1px solid rgba(201, 154, 61, .35); border-radius: 6px; padding: 4px; cursor: pointer; font: inherit; }
+  #grid button:hover { border-color: #e4bd67; }
+  #grid img, #picked img { width: 100%; height: auto; }
+  #more { margin: 12px 0; padding: 6px 16px; }
+  #line { position: fixed; left: 0; right: 0; bottom: 0; background: #06132d; color: #eee9dc; border-top: 2px solid #c99a3d; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #picked { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; min-height: 92px; overflow-x: auto; flex: 1 1 100%; }
+  #picked button { width: 92px; background: none; color: inherit; border: 1px solid rgba(201, 154, 61, .5); border-radius: 6px; font-size: 11px; cursor: pointer; }
+  #out { flex: 1 1 320px; }
+</style>

@@ -1,0 +1,56 @@
+---
+import Base from '../../layouts/Base.astro';
+import chains from '../../pet-chains.json';
+
+const tiers = ['common', 'uncommon', 'rare', 'epic', 'legendary'].map(rarity => ({
+  rarity, chains: chains.filter(c => c.rarity === rarity)
+}));
+const title = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+<Base title="EqPet evolution chains">
+  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <main>
+    <h1>EqPet evolution chains</h1>
+    <p>{chains.length} chains. Each starting creature always ends the same way. <a href="/pet/models/">Build a new line from every model</a>.</p>
+    <nav>{tiers.map(t => <a class={t.rarity} href={'#' + t.rarity}>{title(t.rarity)}</a>)}</nav>
+    {tiers.map(t => (
+      <section id={t.rarity}>
+        <h2 class={t.rarity}>{title(t.rarity)}
+          <small>{t.chains[0].rank ? `opens at prestige ${t.chains[0].rank}` : 'open from the start'}</small></h2>
+        {t.chains.map(c => (
+          <article>
+            <h3>{c.label} <small>max level {c.max}</small></h3>
+            <ol>
+              {c.stages.map(f => (
+                <li>
+                  <img src={`/pet/${f.display}.png`} alt={f.name} width="192" height="192" loading="lazy" />
+                  <b>{f.name}</b>
+                  <span>Level {f.level}</span>
+                </li>
+              ))}
+            </ol>
+          </article>
+        ))}
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h1 { margin: 8px 0; }
+  nav { display: flex; flex-wrap: wrap; gap: 16px; font-size: 15px; }
+  h2 { font-size: 20px; margin: 28px 0 8px; }
+  small { font-size: 12px; font-weight: normal; color: var(--eq-text); opacity: .7; margin-left: 8px; }
+  article { background: rgba(6, 19, 45, .78); color: #eee9dc; border: 1px solid rgba(201, 154, 61, .35); border-radius: 6px; padding: 8px 12px; margin: 8px 0; }
+  article small { color: #eee9dc; }
+  h3 { margin: 0 0 4px; font-size: 15px; }
+  ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  li { display: flex; flex-direction: column; align-items: center; width: 150px; max-width: 48%; text-align: center; }
+  li img { width: 100%; height: auto; }
+  li span { opacity: .7; }
+  .common { color: #ffffff; } .uncommon { color: #1eff00; } .rare { color: #4ea1ff; }
+  .epic { color: #c46bff; } .legendary { color: #ff8000; }
+  :global(:root[data-theme='light']) .common { color: inherit; }
+  :global(:root[data-theme='light']) .uncommon { color: #137a00; }
+</style>

@@ -63,3 +63,11 @@ test('the unlisted pet page shows every form with its picture', () => {
   for (const src of images) assert.ok(existsSync(join(dist, src)), src);
   assert.ok(!read('index.html').includes('href="/pet'), 'not linked from the homepage');
 });
+
+test('the model picker ships its list and every picture, unlisted', () => {
+  const html = read('pet/models/index.html');
+  assert.match(html, /noindex/);
+  const models = JSON.parse(read('pet/models/models.json'));
+  assert.ok(models.length > 2000);
+  for (const m of models) assert.ok(read(`pet/models/${m.id}.webp`).length > 0, `missing ${m.id}`);
+});
