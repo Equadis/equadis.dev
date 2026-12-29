@@ -70,11 +70,11 @@ function start() {
     map.style.setProperty('--map-ratio', String(view[2] / view[3]));
     map.setAttribute('aria-label', region ? region.continent + ' map; approximate zone: ' + state.label : 'Azeroth map; no current location highlighted');
     if (!region) {
-      highlight.setAttribute('hidden', '');
+      highlight.setAttribute('visibility', 'hidden');
       return;
     }
     for (const key of ['cx', 'cy', 'rx', 'ry']) highlight.setAttribute(key, String(region[key]));
-    highlight.removeAttribute('hidden');
+    highlight.setAttribute('visibility', 'visible');
   }
 
   async function refresh() {

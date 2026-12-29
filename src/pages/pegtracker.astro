@@ -14,7 +14,7 @@ import Base from '../layouts/Base.astro';
         </radialGradient>
       </defs>
       <image href="/assets/pegtracker-world.webp" x="0" y="0" width="1731" height="1130" preserveAspectRatio="none" />
-      <ellipse id="zone-highlight" fill="url(#zone-glow)" stroke="#f23a32" stroke-width="2.5" vector-effect="non-scaling-stroke" hidden />
+      <ellipse id="zone-highlight" fill="url(#zone-glow)" stroke="#f23a32" stroke-width="2.5" vector-effect="non-scaling-stroke" visibility="hidden" />
     </svg>
   </main>
   <script is:inline type="module" src="/pegtracker.js"></script>
@@ -54,7 +54,6 @@ import Base from '../layouts/Base.astro';
     background: #534b36;
     border-radius: 5px;
   }
-  svg [hidden] { display: none; }
   @media (max-width: 500px) {
     .pegtracker { padding: 20px 8px; gap: 12px; }
     svg { width: 100%; max-height: none; }
