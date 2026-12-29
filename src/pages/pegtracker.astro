@@ -3,85 +3,60 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="PegTracker">
   <meta slot="head" name="robots" content="noindex, nofollow" />
-  <main>
-    <h1>PegTracker</h1>
-    <section class="panel now" id="now">
-      <h2>Current location</h2>
-      <div id="where" aria-live="assertive">…</div>
-      <button type="button" id="sound" aria-pressed="false">Turn warning sound on</button>
-    </section>
-    <p id="status" role="status">Loading…</p>
-    <section id="cards" class="cards" aria-label="Characters"></section>
-
-    <form id="filters" class="panel filters">
-      <label>Character
-        <select name="character"><option value="">Both</option><option>Orkpeger</option><option>Elfpegger</option></select>
-      </label>
-      <label>From <input type="date" name="from" /></label>
-      <label>To <input type="date" name="to" /></label>
-      <button type="reset">Clear</button>
-    </form>
-
-    <section class="panel">
-      <h2>Map</h2>
-      <p class="note">The game reports the zone only. A dot marks the middle of a zone, not where the character stood.</p>
-      <div class="maps">
-        <figure><figcaption>Kalimdor</figcaption><svg id="map1" role="img" aria-label="Zones visited in Kalimdor"></svg></figure>
-        <figure><figcaption>Eastern Kingdoms</figcaption><svg id="map0" role="img" aria-label="Zones visited in the Eastern Kingdoms"></svg></figure>
-      </div>
-      <p id="zone" class="note" aria-live="polite">Select a zone to see the time spent there.</p>
-    </section>
-
-    <section class="panel">
-      <h2>Time in each location</h2>
-      <div class="scroll"><table><thead><tr><th>Character</th><th>Location</th><th>Time</th></tr></thead><tbody id="totals"></tbody></table></div>
-    </section>
-
-    <section class="panel">
-      <h2>Movement history</h2>
-      <p id="truncated" class="note" hidden>Only the latest 2,000 entries are shown. Narrow the dates to see older ones.</p>
-      <div class="scroll"><table><thead><tr><th>From</th><th>To</th><th>Character</th><th>What</th><th>Duration</th></tr></thead><tbody id="history"></tbody></table></div>
-    </section>
+  <main class="pegtracker">
+    <h1 id="location" data-state="unknown" aria-live="polite" aria-atomic="true">…</h1>
+    <svg id="map" viewBox="0 25 1731 1105" width="1731" height="1105" role="img" aria-label="Azeroth map">
+      <defs>
+        <radialGradient id="zone-glow">
+          <stop offset="0%" stop-color="#fa2525" stop-opacity=".62" />
+          <stop offset="65%" stop-color="#fa2525" stop-opacity=".48" />
+          <stop offset="100%" stop-color="#fa2525" stop-opacity=".14" />
+        </radialGradient>
+      </defs>
+      <image href="/assets/pegtracker-world.webp" x="0" y="0" width="1731" height="1130" preserveAspectRatio="none" />
+      <ellipse id="zone-highlight" fill="url(#zone-glow)" stroke="#f23a32" stroke-width="2.5" vector-effect="non-scaling-stroke" hidden />
+    </svg>
   </main>
   <script is:inline type="module" src="/pegtracker.js"></script>
 </Base>
-<style is:global>
-  main { width: min(1100px, 100%); margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 16px; }
-  h1 { margin: 0; font-size: 28px; }
-  h2 { margin: 0 0 8px; font-size: 16px; color: var(--eq-accent-light); }
-  .now { text-align: center; border-color: var(--eq-accent-light); }
-  .now .place { font-size: 34px; font-weight: 700; margin: 0; }
-  .now .who { color: var(--eq-text-dim); margin: 0 0 8px; }
-  .now .place.live::before, .now .place.live::after { content: '\26A0\FE0E'; color: #ffcc00; margin: 0 14px; animation: blink 1s step-end infinite; }
-  @keyframes blink { 50% { opacity: 0; } }
-  .now.alert { animation: alert 0.6s step-end 6; }
-  @keyframes alert { 50% { background: var(--eq-danger); } }
-  .note, #status, figcaption { color: var(--eq-text-dim); margin: 4px 0; }
-  .panel, .card { background: color-mix(in srgb, var(--eq-panel) 92%, transparent); border: 1px solid var(--eq-border-strong); padding: 14px; }
-  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
-  .card h2 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
-  .card dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; margin: 0; }
-  .card dt { color: var(--eq-text-dim); }
-  .card dd { margin: 0; }
-  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--eq-text-dim); }
-  .dot.online { background: var(--eq-ok); }
-  .dot.offline { background: var(--eq-danger); }
-  .filters { display: flex; flex-wrap: wrap; gap: 14px; align-items: end; }
-  .filters label { display: flex; flex-direction: column; gap: 4px; color: var(--eq-text-dim); }
-  select, input, button { font: inherit; color: var(--eq-text); background: var(--eq-input); border: 1px solid var(--eq-border-strong); padding: 6px 8px; }
-  button { background: var(--eq-button); cursor: pointer; }
-  .maps { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-  figure { margin: 0; }
-  svg { width: 100%; height: 560px; background: var(--eq-input); }
-  svg rect { fill: transparent; stroke: var(--eq-border); vector-effect: non-scaling-stroke; cursor: pointer; }
-  svg rect.visited { fill: color-mix(in srgb, var(--eq-accent) 35%, transparent); stroke: var(--eq-accent-light); }
-  svg text { fill: var(--eq-text); font-size: 420px; text-anchor: middle; pointer-events: none; }
-  .horde { color: #e0655a; }
-  .alliance { color: #6ea8fe; }
-  svg polyline { fill: none; stroke: currentColor; stroke-width: 2; vector-effect: non-scaling-stroke; opacity: .7; pointer-events: none; }
-  svg circle { fill: currentColor; stroke: #000; stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
-  .scroll { max-height: 420px; overflow: auto; }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--eq-border); white-space: nowrap; }
-  th { color: var(--eq-text-dim); position: sticky; top: 0; background: var(--eq-panel); }
+<style>
+  :global(body:has(.pegtracker)::before) { background-image: none; }
+  .pegtracker {
+    width: min(1024px, 100%);
+    min-height: 100dvh;
+    margin-inline: auto;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+  }
+  h1 {
+    color: var(--eq-text);
+    margin: 0;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    line-height: 1.12;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+  h1[data-state="offline"], h1[data-state="unknown"] { color: #969696; }
+  svg {
+    display: block;
+    width: min(100%, calc((100dvh - 120px) * var(--map-ratio, 1.5665)));
+    height: auto;
+    max-height: calc(100dvh - 120px);
+    overflow: hidden;
+    border: 1px solid var(--eq-border-strong, #7c6241);
+    background: #534b36;
+    border-radius: 5px;
+  }
+  svg [hidden] { display: none; }
+  @media (max-width: 500px) {
+    .pegtracker { padding: 20px 8px; gap: 12px; }
+    svg { width: 100%; max-height: none; }
+  }
 </style>
