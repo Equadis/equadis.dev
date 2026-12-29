@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {zoneRegion, trackerState} from '../public/pegtracker.js';
+import {WORLD_VIEW, zoneRegion, trackerState} from '../public/pegtracker.js';
 
 const now = Date.parse('2026-12-29T22:50:00Z');
 const checkedAt = new Date(now).toISOString();
@@ -36,4 +36,13 @@ test('invalid and off-map coordinates cannot create a misleading region', () => 
   assert.equal(zoneRegion({map: 1, box: [-16500,-16500,800,600]}), null);
   assert.equal(zoneRegion({map: 0, box: [1,2,0,4]}), null);
   assert.equal(zoneRegion({map: 2, box: [1,2,3,4]}), null);
+});
+
+test('the clean client-art map has the expected dimensions and zone calibration', () => {
+  assert.deepEqual(WORLD_VIEW, [0, 0, 1002, 572]);
+  const durotar = zoneRegion(zones[14]);
+  assert.ok(durotar.cx > 395 && durotar.cx < 410 && durotar.cy > 285 && durotar.cy < 310);
+  const elwynn = zoneRegion(zones[12]);
+  assert.ok(elwynn.cx > 730 && elwynn.cx < 750 && elwynn.cy > 390 && elwynn.cy < 420);
+  assert.ok(durotar.rx < 40 && elwynn.rx < 40);
 });

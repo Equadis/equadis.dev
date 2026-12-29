@@ -5,7 +5,7 @@ import Base from '../layouts/Base.astro';
   <meta slot="head" name="robots" content="noindex, nofollow" />
   <main class="pegtracker">
     <h1 id="location" data-state="unknown" aria-live="polite" aria-atomic="true">…</h1>
-    <svg id="map" viewBox="0 25 1731 1105" width="1731" height="1105" role="img" aria-label="Azeroth map">
+    <svg id="map" viewBox="0 0 1002 572" width="1002" height="572" role="img" aria-label="Azeroth map">
       <defs>
         <radialGradient id="zone-glow">
           <stop offset="0%" stop-color="#fa2525" stop-opacity=".62" />
@@ -13,7 +13,8 @@ import Base from '../layouts/Base.astro';
           <stop offset="100%" stop-color="#fa2525" stop-opacity=".14" />
         </radialGradient>
       </defs>
-      <image href="/assets/pegtracker-world.webp" x="0" y="0" width="1731" height="1130" preserveAspectRatio="none" />
+      <!-- Client texture render from Equadis/EqMaps docs/shot-world.png (blob 217427908e6e4b2de97374492f12fb01fcb1096a); encoded as WebP without UI overlays. -->
+      <image href="/assets/pegtracker-client-map.webp" x="0" y="0" width="1002" height="572" preserveAspectRatio="none" />
       <ellipse id="zone-highlight" fill="url(#zone-glow)" stroke="#f23a32" stroke-width="2.5" vector-effect="non-scaling-stroke" visibility="hidden" />
     </svg>
   </main>
@@ -36,6 +37,14 @@ import Base from '../layouts/Base.astro';
   h1 {
     color: var(--eq-text);
     margin: 0;
+    width: 100%;
+    min-height: 88px;
+    display: grid;
+    place-items: center;
+    padding: 14px 18px;
+    border: 2px solid var(--eq-border-strong, #56657a);
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--eq-panel, #13233b) 94%, transparent);
     font-size: clamp(1.8rem, 5vw, 3.2rem);
     line-height: 1.12;
     font-weight: 800;
@@ -44,12 +53,23 @@ import Base from '../layouts/Base.astro';
     text-transform: uppercase;
     text-wrap: balance;
   }
-  h1[data-state="offline"], h1[data-state="unknown"] { color: #969696; }
+  h1[data-state="online"] {
+    border-color: #f2554d;
+    animation: location-alert 1.7s ease-in-out infinite;
+  }
+  @keyframes location-alert {
+    0%, 100% { border-color: #ef534c; box-shadow: 0 0 5px #ef534c35, inset 0 0 8px #ef534c13; }
+    50% { border-color: #ff8377; box-shadow: 0 0 20px #f4433666, inset 0 0 16px #ef534c35; }
+  }
+  h1[data-state="offline"], h1[data-state="unknown"] { color: #969696; border-color: var(--eq-border-strong, #56657a); }
+  @media (prefers-reduced-motion: reduce) {
+    h1[data-state="online"] { animation: none; }
+  }
   svg {
     display: block;
-    width: min(100%, calc((100dvh - 120px) * var(--map-ratio, 1.5665)));
+    width: min(100%, calc((100dvh - 158px) * var(--map-ratio, 1.75175)));
     height: auto;
-    max-height: calc(100dvh - 120px);
+    max-height: calc(100dvh - 158px);
     overflow: hidden;
     border: 1px solid var(--eq-border-strong, #7c6241);
     background: #534b36;

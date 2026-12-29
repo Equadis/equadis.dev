@@ -4,12 +4,12 @@ const POLL_MS = 30_000;
 const STALE_MS = 11 * 60_000;
 
 // Read the same world-coordinate boxes as the previous tracker. These transforms
-// are calibrated to the two continents in the supplied overview map. The red
+// are calibrated to the clean EqMaps client-art render. The red
 // region represents a reported zone, not an exact character coordinate or polygon.
-export const WORLD_VIEW = [0, 25, 1731, 1105];
+export const WORLD_VIEW = [0, 0, 1002, 572];
 const CONTINENTS = {
-  0: {name: 'Eastern Kingdoms', view: [1060, 25, 620, 1015], origin: [1340, 347], scale: [.043, .0405]},
-  1: {name: 'Kalimdor', view: [65, 25, 610, 1040], origin: [289, 578], scale: [.0412, .0433]}
+  0: {name: 'Eastern Kingdoms', view: [585, 0, 365, 572], origin: [736.7, 182], scale: [.026136, .02436]},
+  1: {name: 'Kalimdor', view: [160, 0, 380, 572], origin: [286.7, 298.3], scale: [.025, .0233]}
 };
 
 export function zoneRegion(zone) {
@@ -25,8 +25,8 @@ export function zoneRegion(zone) {
   if (cx < vx || cx > vx + vw || cy < vy || cy > vy + vh) return null;
   return {
     continent: continent.name, view: continent.view, cx, cy,
-    rx: Math.max(8, Math.min(width * sx * .36, 84)),
-    ry: Math.max(8, Math.min(height * sy * .36, 72)),
+    rx: Math.max(6, Math.min(width * sx * .20, 38)),
+    ry: Math.max(6, Math.min(height * sy * .32, 42)),
   };
 }
 
