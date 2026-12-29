@@ -20,7 +20,8 @@ import Base from '../layouts/Base.astro';
   <script is:inline type="module" src="/pegtracker.js"></script>
 </Base>
 <style>
-  :global(body:has(.pegtracker)::before) { background-image: none; }
+  :global(body:has(.pegtracker)::before) { display: none !important; background-image: none !important; }
+  :global(body:has(.pegtracker) .eq-theme-select) { display: none !important; }
   .pegtracker {
     width: min(1024px, 100%);
     min-height: 100dvh;
