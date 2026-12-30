@@ -41,12 +41,13 @@
   // ── sign in / create account / forgot ────────────────────────────────────────────────────────────────────────────────────────
   function tab(w) {
     ['in', 'new'].forEach(function (t) { $('#t-' + t).className = w === t ? 'on' : ''; $('#t-' + t).setAttribute('aria-selected', w === t); $('#f-' + t).hidden = w !== t; });
-    $('#f-forgot').hidden = true; $('.tabs').hidden = false;
+    $('#f-forgot').hidden = true; $('#done').hidden = true; $('.tabs').hidden = false;
   }
   $('#t-in').onclick = function () { tab('in'); };
   $('#t-new').onclick = function () { tab('new'); };
   $('#forgot').onclick = function (e) { e.preventDefault(); $('#f-in').hidden = true; $('#f-new').hidden = true; $('.tabs').hidden = true; $('#f-forgot').hidden = false; };
   $('#fg-back').onclick = function () { tab('in'); };
+  $('#done-back').onclick = function () { tab('in'); };
   if (location.hash === '#register') tab('new');
 
   $('#f-in').onsubmit = async function (e) {
@@ -59,8 +60,13 @@
     var problem = L.passwordProblem($('#n-pw').value, $('#n-pw2').value);
     if (problem) { say($('#m-new'), problem); return; }                       // nothing is sent while the two do not match
     var r = await api('POST', '/v1/auth/register', {username: $('#n-user').value, email: $('#n-mail').value, password: $('#n-pw').value});
-    say($('#m-new'), r.ok ? (r.j.message || 'Check your email for the verification link.') : (r.j.error || 'Something went wrong.'), r.ok && r.j.emailSent !== false);
+    var sent = r.ok && r.j.emailSent !== false;
+    say($('#m-new'), sent ? '' : (r.j.message || r.j.error || 'Something went wrong.'));
     if (r.ok) { $('#n-pw').value = ''; $('#n-pw2').value = ''; }
+    if (sent) {                                                                // the form gives way to the next step
+      $('#done-text').textContent = r.j.message || 'Check your email for the verification link.';
+      $('#f-new').hidden = true; $('.tabs').hidden = true; $('#done').hidden = false;
+    }
   };
   $('#f-forgot').onsubmit = async function (e) {
     e.preventDefault();
@@ -77,7 +83,7 @@
     var a = r.j;
     $('#me-name').textContent = a.username; $('#me-mail').textContent = a.email; $('#u-new').value = a.username; $('#unv').hidden = a.verified;
     var src = L.avatarSrc(a.avatar, API);
-    $('#me-img').src = src || 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+    $('#me-img').src = src || 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
     document.querySelectorAll('[data-p]').forEach(function (b) { b.classList.toggle('sel', a.avatar === 'preset:' + b.dataset.p); });
     sessions();
   }

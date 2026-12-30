@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Name from '../components/Name.astro';
 
 // The account service stays at accounts.equadis.dev (same data, same sign-in for EqUpdater); this page is its public face.
 const API = 'https://accounts.equadis.dev';
@@ -24,12 +23,13 @@ const ICON = {
 ---
 <Base title="Account · Equadis">
   <main data-api={API}>
-    <a class="home" href="/">← <Name text="Equadis.dev" /></a>
+    <header class="site-header">
+      <a href="/octobot/" aria-label="OctoBot home"><img src="/assets/octobot.png" width="48" height="48" alt=""></a>
+      <div><div class="brand">OCTOBOT</div><h1>Your account</h1></div>
+    </header>
 
     <section class="card" id="auth">
-      <span class="disc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON.user} /></svg></span>
-      <h1>Your account</h1>
-      <p class="dim">One account for OctoBot and EqUpdater.</p>
+      <p class="dim lead">One account for OctoBot and EqUpdater.</p>
       <div class="tabs" role="tablist"><button id="t-in" class="on" role="tab" aria-selected="true">Sign in</button><button id="t-new" role="tab" aria-selected="false">Create account</button></div>
 
       <form id="f-in">
@@ -42,15 +42,25 @@ const ICON = {
       </form>
 
       <form id="f-new" hidden>
-        <label for="n-user">Username</label><input type="text" id="n-user" autocomplete="username" minlength="3" maxlength="20" required>
-        <label for="n-mail">Email address</label><input type="email" id="n-mail" autocomplete="email" required>
+        <label for="n-user">Username</label><input type="text" id="n-user" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_\-]+" aria-describedby="h-user" required>
+        <div class="hint" id="h-user">3 to 20 letters, numbers, dashes or underscores. Friends find you by it.</div>
+        <label for="n-mail">Email address</label><input type="email" id="n-mail" autocomplete="email" aria-describedby="h-mail" required>
+        <div class="hint" id="h-mail">We send one link to verify it. Nobody else sees it.</div>
         <label for="n-pw">Password</label>
         <div class="pw"><input type="password" id="n-pw" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+        <div class="hint">At least 8 characters.</div>
         <label for="n-pw2">Confirm password</label>
         <div class="pw"><input type="password" id="n-pw2" autocomplete="new-password" minlength="8" maxlength="128" required><button type="button" class="eye" aria-label="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
         <button class="primary">Create account</button>
         <div class="msg" id="m-new" role="status"></div>
       </form>
+
+      <div id="done" hidden>
+        <h2>Check your email</h2>
+        <p id="done-text" role="status"></p>
+        <p class="dim">Open the link in it, then sign in. It can take a minute. Look in spam too.</p>
+        <button type="button" class="primary" id="done-back">Back to sign in</button>
+      </div>
 
       <form id="f-forgot" hidden>
         <label for="fg-mail">Email address</label><input type="email" id="fg-mail" required>
@@ -61,7 +71,7 @@ const ICON = {
 
     <div id="dash" hidden>
       <section class="card wide" id="who">
-        <div id="me"><img id="me-img" alt=""><div><h1 id="me-name"></h1><div class="dim" id="me-mail"></div></div></div>
+        <div id="me"><img id="me-img" alt=""><div><h2 id="me-name"></h2><div class="dim" id="me-mail"></div></div></div>
         <div id="unv" class="bad" hidden>Your email address is not verified yet. Friends and presence are off until it is.<br>
           <button id="resend" class="alt">Resend verification email</button><div class="msg" id="m-resend" role="status"></div></div>
         <button class="alt" id="signout">Sign out</button>
@@ -122,116 +132,78 @@ const ICON = {
   <script is:inline src="/account.js"></script>
 </Base>
 <style is:global>
-  /* The EqUpdater app's look: rounded panels, pill buttons, yellow line icons. Dark and Light take the shared tokens; Bubbles takes
-     the app's own colours and its ocean. */
-  :root {
-    --a-panel: color-mix(in srgb, var(--eq-panel) 92%, transparent); --a-line: var(--eq-border-strong); --a-accent: var(--eq-accent-light);
-    --a-input: var(--eq-input); --a-button: var(--eq-button); --a-button-hover: var(--eq-button-hover); --a-button-line: var(--eq-border-strong);
-    --a-text: var(--eq-text); --a-dim: var(--eq-text-dim); --a-go: var(--eq-primary); --a-go-hover: var(--eq-primary-hover); --a-on-go: var(--eq-on-primary);
-    --a-dialog: var(--eq-dialog);
-  }
-  :root[data-theme='bubbles'] {
-    --a-panel: rgb(11 37 80 / 0.9); --a-line: #3f6ea8; --a-accent: #ffd23f; --a-input: #0b2146; --a-button: #1f66bd; --a-button-hover: #2f82e0;
-    --a-button-line: #5fa4ee; --a-text: #f6f3ea; --a-dim: #b7cae6; --a-go: #ffd23f; --a-go-hover: #ffe27a; --a-on-go: #1d1400;
-    --a-dialog: linear-gradient(#10478c, #081a35);
-  }
-  html:root[data-theme='bubbles'] body::before {
-    background-image: linear-gradient(rgb(6 19 45 / 0.75), rgb(6 19 45 / 0) 140px, rgb(6 19 45 / 0) calc(100% - 220px), rgb(6 19 45 / 0.9)),
-      url('/assets/account-ocean.webp');
-    background-color: #06132d;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html:root[data-theme='bubbles'] body::before {
-      background-image: linear-gradient(rgb(6 19 45 / 0.75), rgb(6 19 45 / 0) 140px, rgb(6 19 45 / 0.6)), url('/assets/account-ocean-still.jpg');
-    }
-  }
-  :root body { font-family: Inter, 'Segoe UI', 'Open Sans', 'Noto Sans', Arial, sans-serif; font-size: 15px; }
+  /* OctoBot's interface: the shared theme tokens, flat cards with a thin line and small corners, gold serif headings. */
+  @font-face { font-family: 'OctoBot Title'; font-weight: 700; src: local('Friz Quadrata TT Bold'), local('Friz Quadrata Bold'), local('Friz Quadrata TT'), local('FrizQuadrataTT'); font-display: swap; }
   [hidden] { display: none !important; }
-  main { max-width: 560px; margin: 0 auto; padding: 24px 16px 70px; }
-  main:has(#dash:not([hidden])) { max-width: 980px; }
-  .home { display: inline-block; margin-bottom: 16px; text-decoration: none; color: var(--a-dim); font-weight: 600; }
-  .home:hover, .home:focus-visible { color: var(--a-accent); }
-  .card {
-    background: var(--a-panel); border: 1px solid var(--a-line); border-radius: 16px; padding: 20px 22px;
-    box-shadow: 0 14px 40px rgb(0 0 0 / 0.28); animation: rise .28s cubic-bezier(.2, .7, .3, 1) both;
-  }
-  #auth { text-align: center; padding: 28px 24px 24px; border-radius: 22px; }
-  #auth form { text-align: left; animation: rise .22s ease-out both; }
-  .disc { display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; border-radius: 50%; background: var(--a-go); color: var(--a-on-go); margin-bottom: 10px; }
-  main svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .disc svg { width: 28px; height: 28px; }
-  main h1 { font-size: 28px; margin: 0 0 4px; color: var(--a-text); line-height: 1.2; }
-  main h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; margin: 0 0 6px; color: var(--a-text); }
-  main h2 svg { width: 20px; height: 20px; color: var(--a-accent); flex: none; }
-  #dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
+  :root body { font-size: 14px; }
+  main { max-width: 480px; margin: 0 auto; padding: 26px 24px 70px; }
+  main:has(#dash:not([hidden])) { max-width: 1010px; }
+  .site-header { display: flex; align-items: center; gap: 15px; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--eq-border); }
+  .site-header img { display: block; border-radius: 6px; }
+  .brand { color: var(--eq-text-dim); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; line-height: 14px; }
+  main h1, main h2 { font-family: 'OctoBot Title', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-weight: 700; }
+  main h1 { font-size: 28px; line-height: 30px; margin: 5px 0 0; color: var(--eq-text); }
+  main h2 { font-size: 19px; margin: 0 0 8px; color: var(--eq-accent-light); }
+  main h2 svg { display: none; }
+  .card { background: var(--eq-panel); border: 1px solid var(--eq-border); border-radius: 4px; padding: 24px 26px; }
+  #dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
   #dash .wide { grid-column: 1 / -1; }
   @media (min-width: 900px) { #dash { grid-template-rows: auto min-content 1fr; } #dash > .card:nth-child(2) { grid-row: span 2; } }
-  #who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-  #who #me { margin: 0; }
-  main #signout { margin: 0; }
-  #unv { order: 3; flex-basis: 100%; }
-  .card p:has(#upload-btn) { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
-  main .card p:has(#upload-btn) button { margin: 0; }
-  main #auth form > button.primary { width: 100%; }
-  main #f-forgot > button { width: 100% !important; }
-  #f-forgot { display: flex; flex-direction: column; }
-  #f-forgot > button + button { margin-top: 8px; }
-  #f-in > .dim { text-align: center; margin-bottom: 0; }
-  label { display: block; margin: 14px 0 6px; color: var(--a-dim); font-size: 13px; }
+  .lead { margin: 0 0 16px; }
+  .tabs { display: flex; gap: 22px; margin-bottom: 6px; border-bottom: 1px solid var(--eq-border); }
+  main .tabs button { margin: 0 0 -1px; min-height: 36px; padding: 6px 2px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--eq-text-dim); }
+  main .tabs button.on { color: var(--eq-accent-light); border-bottom-color: var(--eq-accent); }
+  label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 700; }
+  .hint { margin-top: 5px; font-size: 12px; color: var(--eq-text-dim); }
   main input[type=text], main input[type=email], main input[type=password] {
-    width: 100%; height: 42px; padding: 8px 18px; border-radius: 999px; background: var(--a-input); border: 1px solid var(--a-line); color: var(--a-text); font: inherit;
-    transition: border-color .15s ease;
+    width: 100%; height: 40px; padding: 8px 12px; border-radius: 4px; background: var(--eq-input); border: 1px solid var(--eq-border-strong); color: var(--eq-text); font: inherit;
   }
-  main input:hover, main input:focus-visible { border-color: var(--a-accent); }
-  main input:focus-visible { outline: 2px solid var(--a-accent); outline-offset: 0; }
+  main input:hover, main input:focus-visible { border-color: var(--eq-accent); }
+  main input:focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 0; }
   .pw { position: relative; }
-  .pw input { padding-right: 48px !important; }
-  main button {
-    min-height: 40px; margin-top: 14px; padding: 8px 20px; border-radius: 999px; font: inherit; font-weight: 700; color: var(--a-text); cursor: pointer;
-    background: var(--a-button); border: 1px solid var(--a-button-line); transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
-  }
-  main button:hover, main button:focus-visible { background: var(--a-button-hover); }
-  main button:active { transform: scale(.97); }
-  main button.primary { background: var(--a-go); border-color: transparent; color: var(--a-on-go); }
-  main button.primary:hover, main button.primary:focus-visible { background: var(--a-go-hover); }
-  main button.danger { background: #e5484d; border-color: transparent; color: #fff; }
-  main button.danger:hover, main button.danger:focus-visible { background: #f2575c; }
+  .pw input { padding-right: 46px !important; }
+  main button { min-height: 36px; margin-top: 16px; padding: 7px 16px; border-radius: 4px; font: inherit; font-weight: 700; color: var(--eq-text); cursor: pointer;
+    background: var(--eq-button); border: 1px solid var(--eq-border-strong); }
+  main button:hover, main button:focus-visible { background: var(--eq-button-hover); border-color: var(--eq-button-hover-border); }
+  main button.primary { border-color: var(--eq-accent); color: var(--eq-accent-light); }
+  main button.danger { background: #8f1d25; border-color: #c4545c; color: #fff; }
+  main button.danger:hover, main button.danger:focus-visible { background: #c42f37; }
   main button:disabled { opacity: .5; cursor: default; }
-  main .eye { position: absolute; right: 4px; top: 1px; width: 40px; min-height: 40px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
-    background: transparent; border: 0; color: var(--a-dim); }
-  main .eye:hover, main .eye:focus-visible { background: transparent; color: var(--a-accent); }
+  main #auth form > button.primary, main #done > button { width: 100%; min-height: 42px; margin-top: 22px; }
+  main #f-forgot > button + button { width: 100%; margin-top: 8px; }
+  #f-in > .dim { text-align: center; margin-bottom: 0; }
+  main .eye { position: absolute; right: 2px; top: 0; width: 40px; min-height: 40px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 0; color: var(--eq-text-dim); }
+  main .eye:hover, main .eye:focus-visible { background: transparent; color: var(--eq-accent-light); }
+  main svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .eye svg { width: 20px; height: 20px; }
   .eye .slash { display: none; }
   .eye.on .slash { display: inline; }
-  .tabs { display: flex; gap: 4px; margin: 18px 0 6px; padding: 4px; border-radius: 999px; background: var(--a-input); border: 1px solid var(--a-line); }
-  main .tabs button { margin: 0; flex: 1; min-height: 36px; padding: 6px 8px; white-space: nowrap; background: transparent; border-color: transparent; }
-  main .tabs button.on { background: var(--a-go); color: var(--a-on-go); }
-  .dim { color: var(--a-dim); font-size: 14px; }
-  #auth > .dim { margin: 0; }
-  a { color: var(--a-accent); }
-  .msg { margin-top: 12px; min-height: 1.2em; font-size: 14px; }
+  .dim { color: var(--eq-text-dim); line-height: 1.6; }
+  .msg { margin-top: 12px; min-height: 1.2em; }
   .msg:empty { margin-top: 0; min-height: 0; }
   .bad { color: var(--eq-danger); } .ok { color: var(--eq-ok); }
-  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 400px; margin-top: 12px; }
-  main .grid button { margin: 0; min-height: 0; padding: 2px; aspect-ratio: 1; border-radius: 50%; background: var(--a-input); border: 2px solid var(--a-line); }
-  main .grid button:hover { border-color: var(--a-button-line); transform: scale(1.07); }
-  main .grid button.sel { border-color: var(--a-accent); box-shadow: 0 0 0 2px var(--a-accent); }
-  .grid img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--a-line); }
-  .row:first-child { border-top: 0; }
-  main .row button { margin: 0; min-height: 34px; padding: 4px 14px; flex: none; }
+  #who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  main #signout { margin: 0; }
+  #unv { order: 3; flex-basis: 100%; }
   #me { display: flex; align-items: center; gap: 16px; }
-  #me img { width: 72px; height: 72px; border-radius: 50%; background: var(--a-input); border: 2px solid var(--a-accent); flex: none; }
+  #me h2 { font-size: 22px; margin: 0; }
+  #me img { width: 64px; height: 64px; border-radius: 50%; background: var(--eq-input); border: 1px solid var(--eq-accent); flex: none; }
   #me > div { min-width: 0; overflow-wrap: anywhere; }
-  .danger-zone { border-color: color-mix(in srgb, #e5484d 60%, transparent); }
-  .danger-zone h2 svg { color: #ff8a8e; }
+  .card p:has(#upload-btn) { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
+  main .card p:has(#upload-btn) button { margin: 0; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 400px; margin-top: 12px; }
+  main .grid button { margin: 0; min-height: 0; padding: 2px; aspect-ratio: 1; border-radius: 50%; background: var(--eq-input); border: 2px solid var(--eq-border); }
+  main .grid button.sel { border-color: var(--eq-accent); box-shadow: 0 0 0 2px var(--eq-accent); }
+  .grid img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--eq-border); }
+  .row:first-child { border-top: 0; }
+  main .row button { margin: 0; min-height: 32px; padding: 4px 12px; flex: none; }
+  .danger-zone { border-color: #8f1d25; }
   .modal { position: fixed; inset: 0; background: var(--eq-scrim); display: none; align-items: center; justify-content: center; z-index: 9; }
   .modal.on { display: flex; }
-  .crop { background: var(--a-dialog); border: 1px solid var(--a-button-line); border-radius: 22px; padding: 20px; width: min(380px, 94vw); position: relative; animation: rise .2s ease-out both; }
-  .crop h2 { margin-bottom: 12px; }
-  main .crop .x { position: absolute; top: 10px; right: 10px; margin: 0; min-height: 36px; width: 36px; padding: 0; background: transparent; border: 0; color: var(--a-accent); font-size: 24px; line-height: 1; }
-  #zoom { width: 100%; margin-top: 12px; accent-color: var(--a-go); }
-  canvas { width: 100%; height: auto; touch-action: none; cursor: grab; background: #000; border-radius: 12px; display: block; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  @media (prefers-reduced-motion: reduce) { main *, main { animation: none !important; transition: none !important; } }
+  .crop { background: var(--eq-dialog); border: 1px solid var(--eq-border-strong); border-radius: 4px; padding: 20px; width: min(380px, 94vw); position: relative; }
+  main .crop .x { position: absolute; top: 10px; right: 10px; margin: 0; min-height: 32px; width: 32px; padding: 0; background: transparent; border: 0; color: var(--eq-accent-light); font-size: 24px; line-height: 1; }
+  #zoom { width: 100%; margin-top: 12px; accent-color: var(--eq-accent); }
+  canvas { width: 100%; height: auto; touch-action: none; cursor: grab; background: #000; border-radius: 4px; display: block; }
 </style>
