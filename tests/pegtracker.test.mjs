@@ -1,6 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {WORLD_VIEW, zoneRegion, trackerState} from '../public/pegtracker.js';
+import {outlinedAreas, zoneOutline} from '../public/pegtracker-zone-outlines.js';
+import {readFileSync} from 'node:fs';
 
 const now = Date.parse('2026-12-29T22:50:00Z');
 const checkedAt = new Date(now).toISOString();
@@ -32,17 +34,40 @@ test('an unmapped but named instance remains a location without a guess', () => 
   assert.equal(state.region, null);
 });
 
-test('invalid and off-map coordinates cannot create a misleading region', () => {
-  assert.equal(zoneRegion({map: 1, box: [-16500,-16500,800,600]}), null);
-  assert.equal(zoneRegion({map: 0, box: [1,2,0,4]}), null);
-  assert.equal(zoneRegion({map: 2, box: [1,2,3,4]}), null);
+test('missing outlines or unsupported continents cannot create a misleading region', () => {
+  assert.equal(zoneRegion({map: 1}, 876), null);
+  assert.equal(zoneRegion({map: 1}, 5024), null);
+  assert.equal(zoneRegion({map: 2}, 14), null);
+  assert.equal(zoneRegion(null, 14), null);
 });
 
-test('the clean client-art map has the expected dimensions and zone calibration', () => {
+test('painted zone outlines are closed polygons rather than point markers', () => {
   assert.deepEqual(WORLD_VIEW, [0, 0, 1002, 572]);
-  const durotar = zoneRegion(zones[14]);
-  assert.ok(durotar.cx > 395 && durotar.cx < 410 && durotar.cy > 285 && durotar.cy < 310);
-  const elwynn = zoneRegion(zones[12]);
-  assert.ok(elwynn.cx > 730 && elwynn.cx < 750 && elwynn.cy > 390 && elwynn.cy < 420);
-  assert.ok(durotar.rx < 40 && elwynn.rx < 40);
+  const durotar = zoneRegion(zones[14], 14);
+  const elwynn = zoneRegion(zones[12], 12);
+  for (const region of [durotar, elwynn]) {
+    assert.match(region.path, /^M\d+,\d+ L/);
+    assert.match(region.path, / Z$/);
+    assert.ok((region.path.match(/ L/g) ?? []).length >= 8);
+  }
+  assert.match(elwynn.path, /M683,381/);
+  assert.notEqual(durotar.path, elwynn.path);
+  assert.equal(zoneOutline(1519), elwynn.path);
+  const page = readFileSync(new URL('../src/pages/pegtracker.astro', import.meta.url), 'utf8');
+  assert.match(page, /<path id="zone-highlight"/);
+  assert.doesNotMatch(page, /<ellipse id="zone-highlight"/);
+});
+
+test('all traced zones resolve within the corresponding continent crop', () => {
+  const allZones = JSON.parse(readFileSync(new URL('../public/pegtracker-zones.json', import.meta.url)));
+  assert.ok(outlinedAreas.length >= 60);
+  for (const area of outlinedAreas) {
+    assert.ok(allZones[area], 'Missing area ' + area);
+    const region = zoneRegion(allZones[area], area);
+    assert.ok(region, allZones[area].name);
+    const [x,y,w,h] = region.view;
+    for (const [,a,b] of region.path.matchAll(/(\d+),(\d+)/g)) {
+      assert.ok(+a >= x && +a <= x+w && +b >= y && +b <= y+h, 'Outside view: ' + area);
+    }
+  }
 });

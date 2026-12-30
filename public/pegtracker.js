@@ -1,33 +1,22 @@
+import {zoneOutline} from './pegtracker-zone-outlines.js';
+
 const API = ['localhost', '127.0.0.1'].includes(globalThis.location?.hostname) ? '' : 'https://octometrics.eqvoice.workers.dev';
 const CHARACTER = 'Orkpeger';
 const POLL_MS = 30_000;
 const STALE_MS = 11 * 60_000;
 
-// Read the same world-coordinate boxes as the previous tracker. These transforms
-// are calibrated to the clean EqMaps client-art render. The red
-// region represents a reported zone, not an exact character coordinate or polygon.
+// Use traced zone outlines on the existing continent map.
 export const WORLD_VIEW = [0, 0, 1002, 572];
 const CONTINENTS = {
-  0: {name: 'Eastern Kingdoms', view: [585, 0, 365, 572], origin: [736.7, 182], scale: [.026136, .02436]},
-  1: {name: 'Kalimdor', view: [160, 0, 380, 572], origin: [286.7, 298.3], scale: [.025, .0233]}
+  0: {name: 'Eastern Kingdoms', view: [585, 0, 365, 572]},
+  1: {name: 'Kalimdor', view: [160, 0, 380, 572]}
 };
 
-export function zoneRegion(zone) {
+export function zoneRegion(zone, area) {
   const continent = CONTINENTS[zone?.map];
-  if (!continent || !Array.isArray(zone.box) || zone.box.length !== 4 || !zone.box.every(Number.isFinite)) return null;
-  const [x, y, width, height] = zone.box;
-  if (width <= 0 || height <= 0) return null;
-  const [sx, sy] = continent.scale;
-  const cx = continent.origin[0] + (x + width / 2) * sx;
-  const cy = continent.origin[1] + (y + height / 2) * sy;
-  const [vx, vy, vw, vh] = continent.view;
-  // Never claim a location on the cropped map if the zone is outside it.
-  if (cx < vx || cx > vx + vw || cy < vy || cy > vy + vh) return null;
-  return {
-    continent: continent.name, view: continent.view, cx, cy,
-    rx: Math.max(6, Math.min(width * sx * .20, 38)),
-    ry: Math.max(6, Math.min(height * sy * .32, 42)),
-  };
+  if (!continent) return null;
+  const path = zoneOutline(area);
+  return path ? {continent: continent.name, view: continent.view, path} : null;
 }
 
 export function trackerState(characters, zones, now = Date.now()) {
@@ -41,7 +30,7 @@ export function trackerState(characters, zones, now = Date.now()) {
   if (!c.online) return {label: 'OFFLINE', status: 'offline', region: null};
   const zone = c.area != null ? zones[c.area] : null;
   const label = zone?.name ?? 'LOCATION UNKNOWN';
-  return {label, status: zone?.name ? 'online' : 'unknown', region: zoneRegion(zone)};
+  return {label, status: zone?.name ? 'online' : 'unknown', region: zoneRegion(zone, c.area)};
 }
 
 async function readJson(url) {
@@ -71,9 +60,10 @@ function start() {
     map.setAttribute('aria-label', region ? region.continent + ' map; approximate zone: ' + state.label : 'Azeroth map; no current location highlighted');
     if (!region) {
       highlight.setAttribute('visibility', 'hidden');
+      highlight.removeAttribute('d');
       return;
     }
-    for (const key of ['cx', 'cy', 'rx', 'ry']) highlight.setAttribute(key, String(region[key]));
+    highlight.setAttribute('d', region.path);
     highlight.setAttribute('visibility', 'visible');
   }
 

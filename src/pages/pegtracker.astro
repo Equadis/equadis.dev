@@ -6,16 +6,9 @@ import Base from '../layouts/Base.astro';
   <main class="pegtracker">
     <h1 id="location" data-state="unknown" aria-live="polite" aria-atomic="true">…</h1>
     <svg id="map" viewBox="0 0 1002 572" width="1002" height="572" role="img" aria-label="Azeroth map">
-      <defs>
-        <radialGradient id="zone-glow">
-          <stop offset="0%" stop-color="#fa2525" stop-opacity=".62" />
-          <stop offset="65%" stop-color="#fa2525" stop-opacity=".48" />
-          <stop offset="100%" stop-color="#fa2525" stop-opacity=".14" />
-        </radialGradient>
-      </defs>
       <!-- Client texture render from Equadis/EqMaps docs/shot-world.png (blob 217427908e6e4b2de97374492f12fb01fcb1096a); encoded as WebP without UI overlays. -->
       <image href="/assets/pegtracker-client-map.webp" x="0" y="0" width="1002" height="572" preserveAspectRatio="none" />
-      <ellipse id="zone-highlight" fill="url(#zone-glow)" stroke="#f23a32" stroke-width="2.5" vector-effect="non-scaling-stroke" visibility="hidden" />
+      <path id="zone-highlight" fill="#ed2424" fill-opacity=".48" stroke="#ff3b32" stroke-opacity=".94" stroke-width="1.5" stroke-linejoin="round" vector-effect="non-scaling-stroke" visibility="hidden" />
     </svg>
   </main>
   <script is:inline type="module" src="/pegtracker.js"></script>
