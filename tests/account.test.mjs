@@ -21,8 +21,10 @@ test('the account page exists at /account/ and uses the shared site theme (Bubbl
   assert.ok(html.indexOf('/theme.js') < html.indexOf('<body'), 'the theme loads before first paint');
   const css = read('themes.css');
   for (const t of ['bubbles', 'dark', 'light']) assert.match(css, new RegExp(`data-theme="${t}"`));
-  assert.match(html, /var\(--eq-panel\)/, 'styled from the shared tokens, not a theme system of its own');
-  assert.ok(!/#0f1419|#1a2028/i.test(html), 'none of the old account page colours');
+  // Astro inlines a small stylesheet and links a larger one: look at both
+  const styles = html + [...html.matchAll(/href="\/(_astro\/[^"]+\.css)"/g)].map(m => read(m[1])).join('');
+  assert.match(styles, /var\(--eq-panel\)/, 'styled from the shared tokens, not a theme system of its own');
+  assert.ok(!/#0f1419|#1a2028/i.test(styles), 'none of the old account page colours');
 });
 
 test('registration asks for the password twice: Password and Confirm password', () => {
