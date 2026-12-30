@@ -30,7 +30,67 @@ export function trackerState(characters, zones, now = Date.now()) {
   if (!c.online) return {label: 'OFFLINE', status: 'offline', region: null};
   const zone = c.area != null ? zones[c.area] : null;
   const label = zone?.name ?? 'LOCATION UNKNOWN';
-  return {label, status: zone?.name ? 'online' : 'unknown', region: zoneRegion(zone, c.area)};
+  // A confirmed online character is still a detection when the zone is unknown.
+  return {label, status: 'online', area: c.area ?? null, region: zoneRegion(zone, c.area)};
+}
+
+// The original warning sounds on a login or change of zone, not on every poll.
+export function shouldWarn(previous, next) {
+  return !!previous && next.status === 'online' &&
+    (previous.status !== 'online' || previous.area !== next.area);
+}
+
+export function updateWarning(previous, next, soundOn, player) {
+  if (next.status !== 'online' || !soundOn) player.stop();
+  else if (shouldWarn(previous, next)) player.warn();
+}
+
+export function createWarningPlayer(createContext = () => new (globalThis.AudioContext ?? globalThis.webkitAudioContext)()) {
+  let audio;
+  const tones = new Set();
+  function release(entry) {
+    if (!tones.delete(entry)) return;
+    try { entry.tone.disconnect(); } catch { /* audio context may be closed */ }
+    try { entry.gain.disconnect(); } catch { /* audio context may be closed */ }
+  }
+  function stop() {
+    for (const entry of tones) {
+      try { entry.tone.stop(); } catch { /* already ended */ }
+      release(entry);
+    }
+  }
+  return {
+    get running() { return audio?.state === 'running'; },
+    async unlock() {
+      try {
+        audio ??= createContext();
+        if (audio.state !== 'running') await audio.resume();
+        return audio.state === 'running';
+      } catch { return false; }
+    },
+    warn() {
+      if (audio?.state !== 'running') return;
+      stop();
+      // Restore the original quiet, alternating six-tone warning.
+      try {
+        const now = audio.currentTime;
+        for (let i = 0; i < 6; i++) {
+          const tone = audio.createOscillator(), gain = audio.createGain();
+          const at = now + i * 0.25;
+          const entry = {tone, gain};
+          tones.add(entry);
+          tone.type = 'square';
+          tone.frequency.value = i % 2 ? 660 : 990;
+          gain.gain.value = 0.1;
+          tone.connect(gain).connect(audio.destination);
+          tone.onended = () => release(entry);
+          tone.start(at);
+          tone.stop(at + 0.2);
+        }
+      } catch { stop(); /* Audio restrictions must not stop the map from updating. */ }
+    },
+    stop
+  };
 }
 
 async function readJson(url) {
@@ -41,14 +101,55 @@ async function readJson(url) {
 
 function start() {
   const heading = document.getElementById('location');
+  const label = document.getElementById('location-label');
+  const soundButton = document.getElementById('sound');
   const map = document.getElementById('map');
   const highlight = document.getElementById('zone-highlight');
-  if (!heading || !map || !highlight) return;
+  if (!heading || !label || !soundButton || !map || !highlight) return;
+
+  const player = createWarningPlayer();
+  let soundOn = false, unlocking = false, previous = null;
+  try { soundOn = localStorage.getItem('pegSound') === 'on'; } catch { /* storage may be disabled */ }
+  function soundLabel() {
+    const blocked = soundOn && !player.running;
+    const text = blocked ? 'Click to enable warning sound' : soundOn ? 'Mute warning sound' : 'Enable warning sound';
+    soundButton.textContent = blocked ? '🔈' : soundOn ? '🔊' : '🔇';
+    soundButton.title = text;
+    soundButton.setAttribute('aria-label', text);
+    soundButton.setAttribute('aria-pressed', String(soundOn));
+  }
+  async function unlock() {
+    if (!soundOn || player.running || unlocking) return;
+    unlocking = true;
+    try {
+      const running = await player.unlock();
+      // Never play a test alert while offline or after the user muted it.
+      if (running && soundOn && previous?.status === 'online') player.warn();
+    } finally {
+      unlocking = false;
+      soundLabel();
+    }
+  }
+  soundButton.addEventListener('click', () => {
+    soundOn = !soundOn || !player.running;
+    try { localStorage.setItem('pegSound', soundOn ? 'on' : 'off'); } catch { /* storage may be disabled */ }
+    if (soundOn) void unlock();
+    else player.stop();
+    soundLabel();
+  });
+  for (const type of ['pointerdown', 'keydown']) {
+    document.addEventListener(type, event => {
+      if (event.target !== soundButton) void unlock();
+    });
+  }
+  soundLabel();
 
   let zones, timer, busy = false;
   function render(state) {
+    updateWarning(previous, state, soundOn, player);
+    previous = state;
     // Don't reannounce unchanged location every poll.
-    if (heading.textContent !== state.label) heading.textContent = state.label;
+    if (label.textContent !== state.label) label.textContent = state.label;
     heading.dataset.state = state.status;
     document.title = state.status === 'online' ? state.label + ' | PegTracker' : 'PegTracker';
     const region = state.region;
@@ -69,7 +170,7 @@ function start() {
 
   async function refresh() {
     clearTimeout(timer);
-    if (busy || document.hidden) return;
+    if (busy) return;
     busy = true;
     try {
       if (!zones) zones = await readJson('/pegtracker-zones.json');
@@ -80,11 +181,11 @@ function start() {
       render({label: 'UNKNOWN', status: 'unknown', region: null});
     } finally {
       busy = false;
-      if (!document.hidden) timer = setTimeout(refresh, POLL_MS);
+      // Keep watching from a background tab so the warning can still sound.
+      timer = setTimeout(refresh, POLL_MS);
     }
   }
   document.addEventListener('visibilitychange', () => {
-    clearTimeout(timer);
     if (!document.hidden) void refresh();
   });
   void refresh();
