@@ -15,10 +15,10 @@ test('every project route exists', () => {
 test('homepage: title, four tiles in order, theme script in head, Bubbles default', () => {
   const html = read('index.html');
   assert.match(html, /<h1[^>]*><span class="name">Equadis<span class="hi">\.dev<\/span><\/span><\/h1>/);      // ".dev" in the brand yellow
-  assert.match(html, /\.name \.hi\{color:#c99a3d\}/);
-  assert.match(html, /:where\(:root\[data-theme=["']?bubbles["']?\] \*\)\{border-radius:1px\}/);          // Bubbles: soft 1px corners
+  assert.match(html, /\.name \.hi\{color:var\(--eq-brand\)\}/);
+  assert.match(html, /\.tile[^{]*\{[^}]*border-radius:var\(--eq-r-panel\)/);                                // the launcher's rounded panels
   const plain = h => h.replace(/<span class="name">([^<]*)<span class="hi">([^<]*)<\/span><\/span>/g, '$1$2');
-  const tiles = [...plain(html).matchAll(/<a[^>]*class="[^"]*tile[^"]*"[^>]*href="([^"]+)"[^>]*>([^<]+)</g)].map(m => [m[1], m[2]]);
+  const tiles = [...plain(html).matchAll(/<a[^>]*class="[^"]*tile[^"]*"[^>]*href="([^"]+)"[^>]*>(?:<img[^>]*>)?([^<]+)</g)].map(m => [m[1], m[2]]);
   assert.match(html, /Eq<span class="hi">Updater<\/span>/);                                                     // and "Updater"
   assert.deepEqual(tiles, [['/octobot/', 'OctoBot'], ['/equpdater/', 'EqUpdater'], ['/eqvoice/', 'EqVoice'], ['/eqazeroth/', 'EqAzeroth: Reimagined']]);
   assert.match(html, /<html[^>]*data-theme="bubbles"/);
@@ -26,16 +26,18 @@ test('homepage: title, four tiles in order, theme script in head, Bubbles defaul
   assert.match(html, /prefers-reduced-motion/);
 });
 
-test('the original Bubbles GIF and its still frame ship, under the 25 MiB asset limit', () => {
-  const size = statSync(join(dist, 'assets/bubbles.gif')).size;
-  assert.ok(size > 1e6 && size < 25 * 1024 * 1024, String(size));
-  assert.ok(existsSync(join(dist, 'assets/bubbles-still.png')));
+test('the launcher ocean and its still frame ship beside themes.css, under the 25 MiB asset limit', () => {
+  for (const dir of ['theme', 'octobot/theme']) {
+    const size = statSync(join(dist, dir, 'ocean.webp')).size;
+    assert.ok(size > 1e6 && size < 25 * 1024 * 1024, String(size));
+    assert.ok(existsSync(join(dist, dir, 'ocean-still.jpg')), dir);
+  }
 });
 
 test('shared theme tokens: three themes, Bubbles values come from EqUpdater', () => {
   const css = read('themes.css');
   for (const t of ['bubbles', 'dark', 'light']) assert.match(css, new RegExp(`data-theme="${t}"`));
-  for (const v of ['#06132d', '#c99a3d', '#e4bd67', '#eee9dc', '#18385f']) assert.ok(css.includes(v), v);
+  for (const v of ['#06132d', '#eec626', '#f6db6a', '#f6f3ea', '#3f6ea8']) assert.ok(css.includes(v), v);
 });
 
 test('OctoBot is copied under /octobot/ with the shared theme wired on every page', () => {

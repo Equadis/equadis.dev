@@ -1,5 +1,5 @@
 // Build-time sync from the OctoBot repository (the single source of truth). Nothing is copied into git.
-//   node scripts/sync-octobot.mjs themes  -> public/themes.css, public/theme.js (before the Astro build)
+//   node scripts/sync-octobot.mjs themes  -> public/themes.css, public/theme.js, public/theme/ (before the Astro build)
 //   node scripts/sync-octobot.mjs site    -> dist/octobot/** (after the Astro build)
 // OCTOBOT_DIR points at a checkout of Equadis/OctoBot (default ./octobot-src, then ../OctoBot-equadis).
 import {cpSync, existsSync, mkdirSync, rmSync, readdirSync, statSync} from 'node:fs';
@@ -17,7 +17,7 @@ const mode = process.argv[2];
 
 if (mode === 'themes') {
   mkdirSync(join(root, 'public'), {recursive: true});
-  for (const f of ['themes.css', 'theme.js']) cpSync(join(docs, f), join(root, 'public', f));
+  for (const f of ['themes.css', 'theme.js', 'theme']) cpSync(join(docs, f), join(root, 'public', f), {recursive: true});
   console.log(`themes synced from ${docs}`);
 } else if (mode === 'site') {
   const out = join(root, 'dist', 'octobot');

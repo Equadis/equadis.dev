@@ -45,9 +45,9 @@ import Base from '../layouts/Base.astro';
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: clamp(6px, 2vw, 14px);
     padding: 14px 44px;
-    border: 2px solid var(--eq-border-strong, #56657a);
-    border-radius: 5px;
-    background: color-mix(in srgb, var(--eq-panel, #13233b) 94%, transparent);
+    border: 2px solid var(--eq-border-strong);
+    border-radius: var(--eq-r-panel);
+    background: var(--eq-panel);
     font-size: clamp(1.8rem, 5vw, 3.2rem);
     line-height: 1.12;
     font-weight: 800;
@@ -70,8 +70,9 @@ import Base from '../layouts/Base.astro';
     transform: translateY(-50%);
     width: 36px;
     height: 36px;
+    padding: 0;
     border: 0;
-    border-radius: 4px;
+    border-radius: 50%;
     background: transparent;
     color: inherit;
     font: inherit;
@@ -83,7 +84,7 @@ import Base from '../layouts/Base.astro';
     0%, 100% { border-color: #ef534c; box-shadow: 0 0 5px #ef534c35, inset 0 0 8px #ef534c13; }
     50% { border-color: #ff8377; box-shadow: 0 0 20px #f4433666, inset 0 0 16px #ef534c35; }
   }
-  h1[data-state="offline"], h1[data-state="unknown"] { color: #969696; border-color: var(--eq-border-strong, #56657a); }
+  h1[data-state="offline"], h1[data-state="unknown"] { color: var(--eq-text-dim); border-color: var(--eq-border-strong); }
   @media (prefers-reduced-motion: reduce) {
     h1[data-state="online"], h1[data-state="online"] .warning { animation: none; }
   }
@@ -93,9 +94,9 @@ import Base from '../layouts/Base.astro';
     height: auto;
     max-height: calc(100dvh - 158px);
     overflow: hidden;
-    border: 1px solid var(--eq-border-strong, #7c6241);
+    border: 1px solid var(--eq-border-strong);
     background: #534b36;
-    border-radius: 5px;
+    border-radius: var(--eq-r-panel);
   }
   @media (max-width: 500px) {
     .pegtracker { padding: 20px 8px; gap: 12px; }

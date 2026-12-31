@@ -28,17 +28,17 @@ import Base from '../../layouts/Base.astro';
 <style is:global>
   main { max-width: 1200px; margin: 0 auto; padding: 16px 16px 230px; }
   #filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  #filters input, #filters select { font: inherit; padding: 4px 8px; }
+  #filters input { width: min(280px, 100%); }
   #colours { display: flex; flex-wrap: wrap; gap: 4px; }
-  #colours button { border: 2px solid transparent; border-radius: 12px; padding: 3px 10px; cursor: pointer; }
-  #colours button[aria-pressed='true'] { border-color: #e4bd67; font-weight: bold; }
+  #colours button { border: 2px solid transparent; padding: 3px 12px; font-size: 13px; }
+  #colours button[aria-pressed='true'] { border-color: var(--eq-accent); }
   #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
-  #grid button { background: rgba(6, 19, 45, .82); color: #eee9dc; border: 1px solid rgba(201, 154, 61, .35); border-radius: 6px; padding: 4px; cursor: pointer; font: inherit; }
-  #grid button:hover { border-color: #e4bd67; }
+  #grid button { background: var(--eq-panel); color: var(--eq-text); border-color: var(--eq-border); border-radius: var(--eq-r-item); padding: 4px; font: 13px Arial, Helvetica, sans-serif; }
+  #grid button:hover, #grid button:focus-visible { background: var(--eq-raised); border-color: var(--eq-button-hover-border); }
   #grid img, #picked img { width: 100%; height: auto; }
-  #more { margin: 12px 0; padding: 6px 16px; }
-  #line { position: fixed; left: 0; right: 0; bottom: 0; background: #06132d; color: #eee9dc; border-top: 2px solid #c99a3d; padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  #more { margin: 12px 0; }
+  #line { position: fixed; left: 0; right: 0; bottom: 0; background: var(--eq-dialog); border-top: 1px solid var(--eq-border-strong); padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   #picked { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; min-height: 92px; overflow-x: auto; flex: 1 1 100%; }
-  #picked button { width: 92px; background: none; color: inherit; border: 1px solid rgba(201, 154, 61, .5); border-radius: 6px; font-size: 11px; cursor: pointer; }
+  #picked button { width: 92px; padding: 2px; background: none; color: inherit; border-color: var(--eq-border); border-radius: var(--eq-r-item); font: 11px Arial, Helvetica, sans-serif; }
   #out { flex: 1 1 320px; }
 </style>

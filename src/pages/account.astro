@@ -132,47 +132,40 @@ const ICON = {
   <script is:inline src="/account.js"></script>
 </Base>
 <style is:global>
-  /* OctoBot's interface: the shared theme tokens, flat cards with a thin line and small corners, gold serif headings. */
-  @font-face { font-family: 'OctoBot Title'; font-weight: 700; src: local('Friz Quadrata TT Bold'), local('Friz Quadrata Bold'), local('Friz Quadrata TT'), local('FrizQuadrataTT'); font-display: swap; }
+  /* The launcher's windows: rounded panels, pill fields and buttons, yellow line icons. Every value is a shared token from /themes.css. */
   [hidden] { display: none !important; }
-  :root body { font-size: 14px; }
-  main { max-width: 480px; margin: 0 auto; padding: 26px 24px 70px; }
+  main { max-width: 480px; margin: 0 auto; padding: 32px 16px 70px; }
   main:has(#dash:not([hidden])) { max-width: 1010px; }
-  .site-header { display: flex; align-items: center; gap: 15px; padding-bottom: 18px; margin-bottom: 24px; border-bottom: 1px solid var(--eq-border); }
-  .site-header img { display: block; border-radius: 6px; }
+  .site-header { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+  .site-header img { display: block; }
   .brand { color: var(--eq-text-dim); font-size: 11px; font-weight: 700; letter-spacing: 0.14em; line-height: 14px; }
-  main h1, main h2 { font-family: 'OctoBot Title', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif; font-weight: 700; }
-  main h1 { font-size: 28px; line-height: 30px; margin: 5px 0 0; color: var(--eq-text); }
-  main h2 { font-size: 19px; margin: 0 0 8px; color: var(--eq-accent-light); }
-  main h2 svg { display: none; }
-  .card { background: var(--eq-panel); border: 1px solid var(--eq-border); border-radius: 4px; padding: 24px 26px; }
-  #dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+  main h1 { font-size: 32px; line-height: 1.15; margin: 3px 0 0; }
+  main h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 10px; }
+  main h2 svg { width: 23px; height: 23px; flex: none; color: var(--eq-accent); }
+  .card { background: var(--eq-panel); border: 1px solid var(--eq-border); border-radius: var(--eq-r-panel); padding: 20px 22px; }
+  #dash { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 14px; align-items: start; }
   #dash .wide { grid-column: 1 / -1; }
   @media (min-width: 900px) { #dash { grid-template-rows: auto min-content 1fr; } #dash > .card:nth-child(2) { grid-row: span 2; } }
-  .lead { margin: 0 0 16px; }
-  .tabs { display: flex; gap: 22px; margin-bottom: 6px; border-bottom: 1px solid var(--eq-border); }
-  main .tabs button { margin: 0 0 -1px; min-height: 36px; padding: 6px 2px; background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; color: var(--eq-text-dim); }
-  main .tabs button.on { color: var(--eq-accent-light); border-bottom-color: var(--eq-accent); }
-  label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 700; }
-  .hint { margin-top: 5px; font-size: 12px; color: var(--eq-text-dim); }
-  main input[type=text], main input[type=email], main input[type=password] {
-    width: 100%; height: 40px; padding: 8px 12px; border-radius: 4px; background: var(--eq-input); border: 1px solid var(--eq-border-strong); color: var(--eq-text); font: inherit;
-  }
-  main input:hover, main input:focus-visible { border-color: var(--eq-accent); }
-  main input:focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 0; }
+  .lead { margin: 0 0 16px; text-align: center; }
+  .tabs { display: flex; gap: 4px; margin-bottom: 8px; padding: 3px; background: var(--eq-input); border: 1px solid var(--eq-border); border-radius: var(--eq-r-pill); }
+  main .tabs button { flex: 1; min-height: 34px; margin: 0; padding: 6px 8px; background: transparent; border-color: transparent; color: var(--eq-text); white-space: nowrap; }
+  main .tabs button:not(.on):hover { color: var(--eq-accent-light); }
+  main .tabs button.on { background: var(--eq-primary); color: var(--eq-on-primary); }
+  label { display: block; margin: 14px 0 6px; font-size: 14px; }
+  .hint { margin: 6px 0 0 18px; font-size: 12px; line-height: 1.45; color: var(--eq-text-dim); }
+  main input[type=text], main input[type=email], main input[type=password] { width: 100%; height: 40px; }
   .pw { position: relative; }
-  .pw input { padding-right: 46px !important; }
-  main button { min-height: 36px; margin-top: 16px; padding: 7px 16px; border-radius: 4px; font: inherit; font-weight: 700; color: var(--eq-text); cursor: pointer;
-    background: var(--eq-button); border: 1px solid var(--eq-border-strong); }
-  main button:hover, main button:focus-visible { background: var(--eq-button-hover); border-color: var(--eq-button-hover-border); }
-  main button.primary { border-color: var(--eq-accent); color: var(--eq-accent-light); }
-  main button.danger { background: #8f1d25; border-color: #c4545c; color: #fff; }
-  main button.danger:hover, main button.danger:focus-visible { background: #c42f37; }
-  main button:disabled { opacity: .5; cursor: default; }
-  main #auth form > button.primary, main #done > button { width: 100%; min-height: 42px; margin-top: 22px; }
+  .pw input { padding-right: 48px !important; }
+  main button { min-height: 40px; margin-top: 14px; }
+  main button.primary { background: var(--eq-primary); border-color: var(--eq-primary-hover); color: var(--eq-on-primary); }
+  main button.primary:hover, main button.primary:focus-visible { background: var(--eq-primary-hover); border-color: #fff; }
+  main button.primary:active { background: var(--eq-primary-pressed); }
+  main button.danger { background: var(--eq-danger-button); border-color: var(--eq-danger-button-border); color: #fff; }
+  main button.danger:hover, main button.danger:focus-visible { background: var(--eq-danger-button-hover); }
+  main #auth form > button.primary, main #done > button { width: 100%; margin-top: 22px; }
   main #f-forgot > button + button { width: 100%; margin-top: 8px; }
   #f-in > .dim { text-align: center; margin-bottom: 0; }
-  main .eye { position: absolute; right: 2px; top: 0; width: 40px; min-height: 40px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
+  main .eye { position: absolute; right: 4px; top: 0; width: 40px; min-height: 40px; margin: 0; padding: 0; display: flex; align-items: center; justify-content: center;
     background: transparent; border: 0; color: var(--eq-text-dim); }
   main .eye:hover, main .eye:focus-visible { background: transparent; color: var(--eq-accent-light); }
   main svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -187,23 +180,24 @@ const ICON = {
   main #signout { margin: 0; }
   #unv { order: 3; flex-basis: 100%; }
   #me { display: flex; align-items: center; gap: 16px; }
-  #me h2 { font-size: 22px; margin: 0; }
-  #me img { width: 64px; height: 64px; border-radius: 50%; background: var(--eq-input); border: 1px solid var(--eq-accent); flex: none; }
+  #me h2 { font-size: 24px; margin: 0; }
+  #me img { width: 64px; height: 64px; border-radius: 50%; background: var(--eq-input); border: 1px solid var(--eq-border-strong); flex: none; }
   #me > div { min-width: 0; overflow-wrap: anywhere; }
   .card p:has(#upload-btn) { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 0; }
   main .card p:has(#upload-btn) button { margin: 0; }
   .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-width: 400px; margin-top: 12px; }
   main .grid button { margin: 0; min-height: 0; padding: 2px; aspect-ratio: 1; border-radius: 50%; background: var(--eq-input); border: 2px solid var(--eq-border); }
+  main .grid button:hover { border-color: var(--eq-button-hover-border); }
   main .grid button.sel { border-color: var(--eq-accent); box-shadow: 0 0 0 2px var(--eq-accent); }
   .grid img { width: 100%; height: 100%; border-radius: 50%; display: block; object-fit: cover; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--eq-border); }
   .row:first-child { border-top: 0; }
-  main .row button { margin: 0; min-height: 32px; padding: 4px 12px; flex: none; }
-  .danger-zone { border-color: #8f1d25; }
-  .modal { position: fixed; inset: 0; background: var(--eq-scrim); display: none; align-items: center; justify-content: center; z-index: 9; }
+  main .row button { margin: 0; min-height: 34px; padding: 5px 16px; flex: none; }
+  .danger-zone h2 svg { color: var(--eq-danger); }
+  .modal { position: fixed; inset: 0; background: var(--eq-scrim); display: none; align-items: center; justify-content: center; z-index: 90; }
   .modal.on { display: flex; }
-  .crop { background: var(--eq-dialog); border: 1px solid var(--eq-border-strong); border-radius: 4px; padding: 20px; width: min(380px, 94vw); position: relative; }
-  main .crop .x { position: absolute; top: 10px; right: 10px; margin: 0; min-height: 32px; width: 32px; padding: 0; background: transparent; border: 0; color: var(--eq-accent-light); font-size: 24px; line-height: 1; }
+  .crop { background: var(--eq-window); border: 1px solid var(--eq-border-strong); border-radius: var(--eq-r-window); padding: 20px 24px; width: min(390px, 94vw); position: relative; }
+  main .crop .x { position: absolute; top: 14px; right: 16px; margin: 0; min-height: 32px; width: 32px; padding: 0; background: transparent; border: 0; color: var(--eq-accent); font-size: 26px; line-height: 1; }
   #zoom { width: 100%; margin-top: 12px; accent-color: var(--eq-accent); }
-  canvas { width: 100%; height: auto; touch-action: none; cursor: grab; background: #000; border-radius: 4px; display: block; }
+  canvas { width: 100%; height: auto; touch-action: none; cursor: grab; background: #000; border-radius: var(--eq-r-panel); display: block; }
 </style>

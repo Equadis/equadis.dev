@@ -164,3 +164,4 @@ octobot-src/
 # copied from the OctoBot repo at build time (single source of truth)
 public/themes.css
 public/theme.js
+public/theme/

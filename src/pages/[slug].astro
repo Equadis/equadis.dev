@@ -4,19 +4,31 @@ import Name from '../components/Name.astro';
 import {placeholders} from '../projects';
 
 export function getStaticPaths() {
-  return placeholders.map(p => ({params: {slug: p.slug}, props: {name: p.name}}));
+  return placeholders.map(p => ({params: {slug: p.slug}, props: p}));
 }
-const {name} = Astro.props;
+const {name, logo, glyph} = Astro.props;
 ---
 <Base title={`${name} · Equadis.dev`}>
   <main>
-    <h1><Name text={name} /></h1>
-    <a href="/"><Name text="Equadis.dev" /></a>
+    <div class="panel" data-glyph={glyph}>
+      {logo && <img src={logo} width="72" height="72" alt="">}
+      <h1><Name text={name} /></h1>
+      <a href="/">Equadis.dev</a>
+    </div>
   </main>
 </Base>
 <style>
-  main { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; }
-  h1 { margin: 0; font-size: 30px; text-shadow: 0 2px 8px rgb(0 0 0 / 0.5); text-align: center; }
-  a { font-weight: 700; text-decoration: none; }
-  a:hover, a:focus-visible { color: var(--eq-accent-light); }
+  main { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+  .panel {
+    display: flex; flex-direction: column; align-items: center; gap: 18px; width: min(460px, 100%); padding: 36px 24px;
+    background: var(--eq-panel); border: 1px solid var(--eq-border); border-radius: var(--eq-r-panel); text-align: center;
+  }
+  .panel[data-glyph]::before { width: 72px; height: 72px; margin: 0; }
+  img { display: block; object-fit: contain; }
+  h1 { margin: 0; font-size: 32px; line-height: 1.2; }
+  a {
+    padding: 9px 22px; border: 1px solid var(--eq-button-border); border-radius: var(--eq-r-pill); background: var(--eq-button); color: var(--eq-button-text);
+    font: 700 15px/1.4 var(--eq-font-title); text-decoration: none; transition: background-color .12s ease;
+  }
+  a:hover, a:focus-visible { background: var(--eq-button-hover); border-color: var(--eq-button-hover-border); color: var(--eq-button-text); }
 </style>

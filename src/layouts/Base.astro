@@ -18,24 +18,26 @@ const {title} = Astro.props;
   </body>
 </html>
 <style is:global>
+  /* The background, colours, corners and line icons come from the shared /themes.css; this is only what every page of this site adds. */
   *, *::before, *::after { box-sizing: border-box; }
-  html { min-height: 100%; background: var(--eq-bg); }
-  body {
-    margin: 0; min-height: 100vh; color: var(--eq-text); background: transparent;
-    font-family: Arial, Helvetica, sans-serif; font-size: 13px;
-  }
-  /* Bubbles: the original EqUpdater GIF, covering the viewport once (no tiling, no stretching). */
-  body::before {
-    content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-    background-repeat: no-repeat; background-position: center; background-size: cover;
-  }
-  :root[data-theme='bubbles'] body::before { background-image: url('/assets/bubbles.gif'); }
-  @media (prefers-reduced-motion: reduce) {
-    :root[data-theme='bubbles'] body::before { background-image: url('/assets/bubbles-still.png'); }
-  }
-  /* Bubbles: no sharp 90-degree corners. One pixel of softness on every box; anything with its own radius (round avatars) keeps it,
-     because the zero-specificity :where() loses to every rule that sets a radius itself. */
-  :where(:root[data-theme='bubbles'] *) { border-radius: 1px; }
+  html { min-height: 100%; }
+  body { margin: 0; min-height: 100vh; color: var(--eq-text); font-family: Arial, Helvetica, sans-serif; font-size: 14px; }
+  h1, h2, h3 { font-family: var(--eq-font-title); font-weight: 700; }
   a { color: var(--eq-link); }
+  a:hover { color: var(--eq-accent-light); }
+  button, select {
+    padding: 8px 20px; border: 1px solid var(--eq-button-border); border-radius: var(--eq-r-pill); background: var(--eq-button); color: var(--eq-button-text);
+    font: 700 14px/1.4 var(--eq-font-title); cursor: pointer; transition: background-color .12s ease, border-color .12s ease;
+  }
+  button:where(:hover, :focus-visible):where(:not(:disabled)), select:where(:hover, :focus-visible) { background: var(--eq-button-hover); border-color: var(--eq-button-hover-border); }
+  button:where(:active:not(:disabled)) { background: var(--eq-button-pressed); }
+  button:where(:disabled) { background: var(--eq-button-disabled); border-color: var(--eq-border); color: var(--eq-text-dim); cursor: default; }
+  input:where([type=text], [type=email], [type=password], [type=search]), textarea {
+    padding: 8px 18px; border: 1px solid var(--eq-border); border-radius: var(--eq-r-pill); background: var(--eq-input); color: var(--eq-text); font: 15px Arial, Helvetica, sans-serif;
+  }
+  textarea { border-radius: var(--eq-r-menu); }
+  input:where(:hover, :focus-visible), textarea:where(:hover, :focus-visible) { border-color: var(--eq-accent); }
+  input { accent-color: var(--eq-accent); }
   :focus-visible { outline: 2px solid var(--eq-accent-light); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { button, select { transition: none; } }
 </style>

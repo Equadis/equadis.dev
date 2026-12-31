@@ -8,7 +8,7 @@ One Cloudflare Worker (`equadis-dev`) with Static Assets serves everything on `e
 |---|---|
 | `/`, `/equpdater/`, `/eqvoice/`, `/eqazeroth/` | This repo (Astro, `src/pages`) |
 | `/octobot/**` | `docs/` of **Equadis/OctoBot**, copied into `dist/octobot` at build time by `scripts/sync-octobot.mjs` |
-| `/themes.css`, `/theme.js` | Taken from OctoBot's `docs/` at build time (one shared token file, not committed here) |
+| `/themes.css`, `/theme.js`, `/theme/` | Taken from OctoBot's `docs/` at build time (one shared token file and its background, not committed here) |
 | `www.equadis.dev/*` | 301 to `equadis.dev` (Worker, `src/worker.ts`) |
 
 Why one Worker rather than two behind a route split: a single assets bundle needs no cross-Worker routing, keeps
